@@ -1,0 +1,431 @@
+<template>
+  <!-- TOP BAR (ticker) -->
+  <div class="relative overflow-hidden bg-[#0e3022] text-[#f1e7c6]">
+    <div class="marquee py-2 text-[11px] sm:text-xs">
+      <div class="marquee-track">
+        <div
+          v-for="copy in 2"
+          :key="copy"
+          class="flex shrink-0 items-center gap-8 pr-8 sm:gap-10 sm:pr-10"
+          :aria-hidden="copy === 2 ? 'true' : undefined"
+        >
+          <span
+            v-for="item in tickerItems"
+            :key="item"
+            class="whitespace-nowrap"
+          >
+            <span class="mr-2 text-[#e3bf63]">✦</span>{{ item }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <!-- fade edges -->
+    <div
+      class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#0e3022] to-transparent"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0e3022] to-transparent"
+    ></div>
+  </div>
+
+  <!-- HEADER -->
+  <header
+    :class="[
+      'sticky top-0 z-40 transition-all duration-500 ease-out',
+      scrolled
+        ? 'bg-[#fffdf7]/90 dark:bg-[#09180F]/95 shadow-[0_8px_28px_rgba(14,48,34,.10)] dark:shadow-black/30 backdrop-blur-xl'
+        : 'bg-[#fffdf7] dark:bg-[#09180F] shadow-[0_1px_0_#efe8d0] dark:shadow-[0_1px_0_#244632]',
+    ]"
+  >
+    <!-- MAIN ROW -->
+    <div
+      :class="[
+        'mx-auto flex max-w-[1400px] items-center gap-3 px-4 transition-all duration-500 ease-out sm:gap-4 lg:gap-8 lg:px-8',
+        scrolled ? 'py-2' : 'py-3 lg:py-4',
+      ]"
+    >
+      <!-- Logo -->
+      <RouterLink to="/" class="min-w-fit" aria-label="Daily Mart - Beranda">
+        <div class="group flex items-center gap-2.5 sm:gap-3">
+          <span
+            :class="[
+              'flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#1f6b44] to-[#0e3022] shadow-lg shadow-[#0e3022]/25 ring-2 ring-[#e3bf63]/70 transition duration-500 ease-out group-hover:rotate-6 group-hover:scale-105',
+              scrolled
+                ? 'h-9 w-9 text-base'
+                : 'h-10 w-10 text-lg sm:h-11 sm:w-11 sm:text-xl',
+            ]"
+          >
+            🛒
+          </span>
+          <div class="leading-none">
+            <h1
+              class="font-display text-[21px] font-bold tracking-tight text-[#123d28] dark:text-[#F0F7F1] sm:text-[24px]"
+            >
+              Daily<span class="italic text-[#b8912f] dark:text-[#E7C66D]">Mart</span>
+            </h1>
+            <p
+              v-show="!scrolled"
+              class="mt-1 hidden text-[11px] text-[#8a917f] dark:text-[#9BB4A2] sm:block"
+            >
+              Segar, berkualitas, setiap hari
+            </p>
+          </div>
+        </div>
+      </RouterLink>
+
+      <!-- SEARCH (desktop / tablet) -->
+      <div class="mx-auto hidden w-full max-w-[620px] md:flex">
+        <div
+          class="flex w-full items-center overflow-hidden rounded-full border border-[#e4dcc3] dark:border-[#315840] bg-white dark:bg-[#10251A] pl-5 shadow-sm transition focus-within:border-[#1f6b44] focus-within:shadow-md focus-within:ring-4 focus-within:ring-[#1f6b44]/10"
+        >
+          <svg
+            class="mr-2 h-4 w-4 shrink-0 text-[#a5a893] dark:text-[#91AA98]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            :value="search"
+            type="search"
+            placeholder="Cari produk, kategori..."
+            aria-label="Cari produk"
+            class="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-[#a5a893] dark:placeholder:text-[#789482]"
+            @input="$emit('update:search', $event.target.value)"
+          />
+          <select
+            :value="selectedCategory"
+            aria-label="Pilih kategori"
+            class="max-w-[170px] cursor-pointer border-l border-[#eee7d1] dark:border-[#315840] bg-transparent px-3 py-3 text-sm text-[#4a5a4d] dark:text-[#D5E5D9] outline-none"
+            @change="$emit('update:selectedCategory', $event.target.value)"
+          >
+            <option value="">Semua Kategori</option>
+            <option
+              v-for="category in categories"
+              :key="category.name"
+              :value="category.name"
+            >
+              {{ category.name }}
+            </option>
+          </select>
+          <button
+            type="button"
+            aria-label="Cari"
+            class="m-1 rounded-full bg-[#123d28] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#1f6b44] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bf63]"
+            @click="$emit('scroll-products')"
+          >
+            Cari
+          </button>
+        </div>
+      </div>
+
+      <!-- ACCOUNT / CART -->
+      <div class="ml-auto flex items-center gap-1 sm:gap-2 lg:gap-4">
+        <button
+          type="button"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e4dcc3] dark:border-[#315840] bg-white dark:bg-[#10251A] text-[#123d28] dark:text-[#F0F7F1] transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A]"
+          :aria-label="customerDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'"
+          :title="customerDark ? 'Light Mode' : 'Dark Mode'"
+          @click="toggleCustomerTheme"
+        >
+          <svg v-if="customerDark" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+          </svg>
+        </button>
+
+        <RouterLink
+          to="/admin/login"
+          aria-label="Akun saya"
+          class="flex items-center gap-2.5 rounded-full p-1 text-xs transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] md:pr-3"
+        >
+          <span
+            class="flex h-10 w-10 items-center justify-center rounded-full bg-[#f1ecd9] dark:bg-[#193D2A] text-[#123d28] dark:text-[#F0F7F1]"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" />
+            </svg>
+          </span>
+          <span class="hidden leading-4 text-[#5b6a5e] dark:text-[#A9C0AE] md:block">
+            Masuk / Daftar<br /><b class="text-[13px] text-[#123d28] dark:text-[#F0F7F1]"
+              >Akun Saya</b
+            >
+          </span>
+        </RouterLink>
+
+        <button
+          type="button"
+          class="flex items-center gap-2.5 rounded-full p-1 text-left text-xs transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] sm:pr-3"
+          aria-label="Buka keranjang"
+          @click="$emit('open-cart')"
+        >
+          <span
+            class="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#123d28] text-white shadow-md"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6"
+              />
+              <circle cx="9.5" cy="20" r="1.2" />
+              <circle cx="17" cy="20" r="1.2" />
+            </svg>
+            <span
+              :key="cartCount"
+              class="badge-pop absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e3bf63] px-1 text-[10px] font-extrabold text-[#2a1f00] ring-2 ring-white dark:ring-[#10251A]"
+            >
+              {{ cartCount }}
+            </span>
+          </span>
+          <span class="hidden leading-4 text-[#5b6a5e] dark:text-[#A9C0AE] sm:block">
+            Keranjang<br /><b class="text-[13px] text-[#123d28] dark:text-[#F0F7F1]">{{
+              formatPrice(cartTotal)
+            }}</b>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH (mobile) -->
+    <div v-show="!scrolled" class="px-4 pb-3 md:hidden">
+      <div
+        class="flex items-center overflow-hidden rounded-full border border-[#e4dcc3] dark:border-[#315840] bg-white dark:bg-[#10251A] pl-4 shadow-sm transition focus-within:border-[#1f6b44] focus-within:ring-4 focus-within:ring-[#1f6b44]/10"
+      >
+        <svg
+          class="mr-2 h-4 w-4 shrink-0 text-[#a5a893] dark:text-[#91AA98]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          :value="search"
+          type="search"
+          placeholder="Cari produk..."
+          aria-label="Cari produk"
+          class="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-[#a5a893] dark:placeholder:text-[#789482] sm:text-sm"
+          @input="$emit('update:search', $event.target.value)"
+        />
+        <button
+          type="button"
+          aria-label="Cari"
+          class="m-1 rounded-full bg-[#123d28] px-4 py-2 text-sm font-semibold text-white"
+          @click="$emit('scroll-products')"
+        >
+          Cari
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="relative border-t border-[#f0ead6] dark:border-[#244632]" aria-label="Navigasi utama">
+      <div
+        ref="navEl"
+        class="no-scrollbar relative mx-auto flex max-w-[1400px] items-center gap-1 overflow-x-auto px-4 py-2 text-[13px] font-semibold lg:gap-2 lg:px-8"
+      >
+        <a
+          v-for="link in navLinks"
+          :key="link.label"
+          :href="link.href"
+          @click.prevent="scrollToSection(link.href)"
+          :data-active="activeHref === link.href"
+          :aria-current="activeHref === link.href ? 'true' : undefined"
+          :class="[
+            'whitespace-nowrap rounded-full px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bf63]',
+            activeHref === link.href
+              ? 'bg-[#123d28] text-[#fffdf7] shadow-sm shadow-[#123d28]/20'
+              : 'text-[#5b6a5e] dark:text-[#A9C0AE] hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] hover:text-[#123d28] dark:hover:text-[#F0F7F1]',
+          ]"
+        >
+          {{ link.label }}
+        </a>
+      </div>
+      <!-- scroll hint (mobile) -->
+      <div
+        class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#fffdf7] dark:from-[#09180F] to-transparent md:hidden"
+      ></div>
+    </nav>
+
+  </header>
+</template>
+
+<script setup>
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { customerDark, toggleCustomerTheme } from "../../composables/useDailyMartTheme";
+
+const props = defineProps({
+  search: { type: String, default: "" },
+  selectedCategory: { type: String, default: "" },
+  categories: { type: Array, default: () => [] },
+  navLinks: { type: Array, default: () => [] },
+  cartCount: { type: Number, default: 0 },
+  cartTotal: { type: Number, default: 0 },
+  formatPrice: { type: Function, required: true },
+});
+
+defineEmits([
+  "update:search",
+  "update:selectedCategory",
+  "open-cart",
+  "scroll-products",
+]);
+
+const tickerItems = [
+  "Daily Mart Indonesia",
+  "Gratis ongkir untuk pembelian tertentu",
+  "Produk segar pilihan setiap hari",
+  "Senin - Minggu: 08.00 - 22.00",
+  "Hubungi layanan pelanggan kami",
+];
+
+const scrolled = ref(false);
+const progress = ref(0);
+const activeHref = ref("#top");
+const navEl = ref(null);
+let ticking = false;
+
+function scrollToSection(href) {
+  const target = document.querySelector(href);
+  if (!target) return;
+
+  const header = document.querySelector("header");
+  const headerHeight = header?.offsetHeight || 0;
+  const targetTop = target.getBoundingClientRect().top + window.scrollY;
+
+  window.scrollTo({
+    top: Math.max(0, targetTop - headerHeight - 12),
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+  });
+}
+
+function update() {
+  ticking = false;
+  const y = window.scrollY || 0;
+  scrolled.value = y > 24;
+
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progress.value = max > 0 ? Math.min(100, (y / max) * 100) : 0;
+
+  let current = props.navLinks[0]?.href ?? "#top";
+  for (const link of props.navLinks) {
+    const id = String(link.href || "").replace("#", "");
+    const el = id ? document.getElementById(id) : null;
+    if (el && el.getBoundingClientRect().top <= 170) current = link.href;
+  }
+  activeHref.value = current;
+}
+
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  window.requestAnimationFrame(update);
+}
+
+// keep the active link visible in the horizontally scrollable mobile menu
+watch(activeHref, async () => {
+  await nextTick();
+  const box = navEl.value;
+  const el = box?.querySelector('[data-active="true"]');
+  if (!box || !el) return;
+  box.scrollTo({
+    left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2,
+    behavior: "smooth",
+  });
+});
+
+onMounted(() => {
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("resize", onScroll);
+});
+</script>
+
+<style scoped>
+.marquee {
+  overflow: hidden;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: dm-marquee 42s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.badge-pop {
+  animation: pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dm-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .badge-pop {
+    animation: none;
+  }
+}
+</style>

@@ -1,0 +1,80 @@
+<?php
+
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentSettingController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1');
+
+// Endpoint publik pelanggan.
+Route::get('/payment-settings', [PaymentSettingController::class, 'show']);
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{category}', [CategoryController::class, 'show']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product}', [ProductController::class, 'show']);
+
+Route::post('/orders', [OrderController::class, 'store'])
+    ->middleware('throttle:5,1');
+
+Route::post('/orders/payment-proof', [OrderController::class, 'uploadPaymentProof'])
+    ->middleware('throttle:5,1');
+
+Route::post('/orders/lookup', [OrderController::class, 'lookupCustomer'])
+    ->middleware('throttle:5,1');
+
+// Autentikasi akun.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+
+    // Fitur khusus Owner dan Admin.
+
+    // Manajemen akun khusus Owner.
+    Route::middleware('owner')->prefix('admin/users')->group(function () {
+        Route::get('/', [AdminUserController::class, 'index']);
+        Route::post('/', [AdminUserController::class, 'store']);
+        Route::put('/{user}', [AdminUserController::class, 'update']);
+        Route::delete('/{user}', [AdminUserController::class, 'destroy']);
+    });
+
+    Route::middleware('admin')->group(function () {
+        Route::get('/admin/dashboard', [OrderController::class, 'dashboardSummary']);
+        Route::get('/admin/reports/sales', [OrderController::class, 'salesReport']);
+
+        Route::put('/admin/payment-settings', [PaymentSettingController::class, 'update']);
+
+        Route::get('/admin/customers', [CustomerController::class, 'index']);
+        Route::get('/admin/employees', [EmployeeController::class, 'index']);
+        Route::post('/admin/employees', [EmployeeController::class, 'store']);
+        Route::get('/admin/employees/{employee}', [EmployeeController::class, 'show']);
+        Route::post('/admin/employees/{employee}', [EmployeeController::class, 'update']);
+        Route::delete('/admin/employees/{employee}', [EmployeeController::class, 'destroy']);
+
+        Route::get('/admin/profile', [ProfileController::class, 'show']);
+        Route::post('/admin/profile', [ProfileController::class, 'update']);
+
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::get('/orders/{order}', [OrderController::class, 'show']);
+        Route::delete('/orders/{order}', [OrderController::class, 'destroy']);
+        Route::get('/orders/{order}/payment-proof', [OrderController::class, 'paymentProof']);
+        Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::put('/categories/{category}', [CategoryController::class, 'update']);
+        Route::post('/categories/{category}', [CategoryController::class, 'update']);
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+
+        Route::post('/products', [ProductController::class, 'store']);
+        Route::put('/products/{product}', [ProductController::class, 'update']);
+        Route::patch('/products/{product}', [ProductController::class, 'update']);
+        Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+    });
+});

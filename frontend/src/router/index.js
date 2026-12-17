@@ -1,0 +1,187 @@
+import { createRouter, createWebHistory } from "vue-router";
+import { useAuth } from "../store/auth";
+
+import LandingPage from "../views/customer/LandingPage.vue";
+import CustomerTransactions from "../views/customer/transactions/CustomerTransactions.vue";
+import Login from "../views/admin/Login.vue";
+import DashboardView from "../views/admin/dashboard/DashboardView.vue";
+import OrdersList from "../views/admin/orders/orderslist.vue";
+import OrderDetail from "../views/admin/orders/detail.vue";
+import ProductListView from "../views/admin/products/ProductListView.vue";
+import ProductCreateView from "../views/admin/products/ProductCreateView.vue";
+import ProductEditView from "../views/admin/products/ProductEditView.vue";
+import CategoryListView from "../views/admin/categories/CategoryListView.vue";
+import CategoryFormView from "../views/admin/categories/CategoryFormView.vue";
+import PaymentSettingsView from "../views/admin/settings/PaymentSettingsView.vue";
+import CustomersListView from "../views/admin/customers/CustomersListView.vue";
+import EmployeesListView from "../views/admin/employees/EmployeesListView.vue";
+import EmployeeFormView from "../views/admin/employees/EmployeeFormView.vue";
+import ProfileView from "../views/admin/profile/ProfileView.vue";
+import SalesReportView from "../views/admin/reports/SalesReportView.vue";
+import AdminUsersListView from "../views/admin/users/AdminUsersListView.vue";
+import AdminUserFormView from "../views/admin/users/AdminUserFormView.vue";
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: "/",
+      name: "home",
+      component: LandingPage,
+    },
+    {
+      path: "/transaksi",
+      name: "customer.transactions",
+      component: CustomerTransactions,
+    },
+    {
+      path: "/admin/login",
+      name: "login",
+      component: Login,
+      meta: { guestOnly: true },
+    },
+    {
+      path: "/admin/dashboard",
+      name: "dashboard",
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/users",
+      name: "admin.users.index",
+      component: AdminUsersListView,
+      meta: { requiresAuth: true, ownerOnly: true },
+    },
+    {
+      path: "/admin/users/create",
+      name: "admin.users.create",
+      component: AdminUserFormView,
+      meta: { requiresAuth: true, ownerOnly: true },
+    },
+    {
+      path: "/admin/users/:id/edit",
+      name: "admin.users.edit",
+      component: AdminUserFormView,
+      meta: { requiresAuth: true, ownerOnly: true },
+    },
+    {
+      path: "/admin/orders",
+      name: "orders.index",
+      component: OrdersList,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/orders/:id",
+      name: "orders.detail",
+      component: OrderDetail,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/settings/payment",
+      name: "admin.payment-settings",
+      component: PaymentSettingsView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/customers",
+      name: "customers.index",
+      component: CustomersListView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/employees",
+      name: "employees.index",
+      component: EmployeesListView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/employees/create",
+      name: "employees.create",
+      component: EmployeeFormView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/employees/:id/edit",
+      name: "employees.edit",
+      component: EmployeeFormView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/reports/sales",
+      name: "admin.reports.sales",
+      component: SalesReportView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/profile",
+      name: "admin.profile",
+      component: ProfileView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/products",
+      name: "products.index",
+      component: ProductListView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/products/create",
+      name: "products.create",
+      component: ProductCreateView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/products/:id/edit",
+      name: "products.edit",
+      component: ProductEditView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/categories",
+      name: "categories.index",
+      component: CategoryListView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/categories/create",
+      name: "categories.create",
+      component: CategoryFormView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/categories/:id/edit",
+      name: "categories.edit",
+      component: CategoryFormView,
+      meta: { requiresAuth: true },
+    },
+  ],
+});
+
+router.beforeEach(async (to) => {
+  const auth = useAuth();
+
+  if (to.meta.requiresAuth && !auth.isLoggedIn) {
+    return {
+      name: "login",
+      query: { redirect: to.fullPath },
+    };
+  }
+
+  if (auth.isLoggedIn && !auth.user) {
+    try {
+      await auth.fetchUser();
+    } catch {
+      return { name: "login" };
+    }
+  }
+
+  if (to.meta.ownerOnly && auth.user?.role !== "owner") {
+    return { name: "dashboard" };
+  }
+
+  if (to.meta.guestOnly && auth.isLoggedIn) {
+    return { name: "dashboard" };
+  }
+});
+
+export default router;

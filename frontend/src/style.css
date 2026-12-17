@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =====================================================
+   DAILY MART — FOREST GREEN / BLACK ADMIN THEME
+   Berlaku untuk seluruh halaman admin saat Dark Mode.
+===================================================== */
+
+.dark {
+  color-scheme: dark;
+}
+
+.dark main {
+  background: #06130D !important;
+  color: #EAF4EC;
+}
+
+/* Permukaan netral: card, panel, tabel, pagination */
+.dark [class*="bg-white"],
+.dark [class*="bg-gray-50"],
+.dark [class*="bg-gray-100"],
+.dark [class*="bg-gray-200"],
+.dark [class*="bg-slate-50"],
+.dark [class*="bg-slate-100"],
+.dark [class*="bg-slate-200"],
+.dark [class*="bg-zinc-50"],
+.dark [class*="bg-neutral-50"] {
+  background-color: #10251A !important;
+}
+
+/* Permukaan sekunder */
+.dark [class~="bg-gray-50/50"],
+.dark [class~="bg-gray-50/80"],
+.dark [class~="bg-white/50"],
+.dark [class~="bg-white/80"] {
+  background-color: #0B1B12 !important;
+}
+
+/* Border netral */
+.dark [class*="border-gray-"],
+.dark [class*="border-slate-"],
+.dark [class*="border-zinc-"],
+.dark [class*="border-neutral-"] {
+  border-color: #244632 !important;
+}
+
+/* Teks netral */
+.dark [class~="text-gray-900"],
+.dark [class~="text-gray-800"],
+.dark [class~="text-slate-900"],
+.dark [class~="text-slate-800"] {
+  color: #F0F7F1 !important;
+}
+
+.dark [class~="text-gray-700"],
+.dark [class~="text-gray-600"],
+.dark [class~="text-slate-700"],
+.dark [class~="text-slate-600"] {
+  color: #C1D5C5 !important;
+}
+
+.dark [class~="text-gray-500"],
+.dark [class~="text-gray-400"],
+.dark [class~="text-slate-500"],
+.dark [class~="text-slate-400"] {
+  color: #91AA98 !important;
+}
+
+/* Input, textarea, select */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dark textarea,
+.dark select {
+  background-color: #0B1B12 !important;
+  color: #F0F7F1 !important;
+  border-color: #315840 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #78917F !important;
+  opacity: 1;
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: #20A35D !important;
+  outline-color: #20A35D !important;
+  box-shadow: 0 0 0 3px rgb(32 163 93 / 13%);
+}
+
+/* Hover permukaan netral dan tombol profil/navbar */
+.dark [class*="hover:bg-gray-"]:hover,
+.dark [class*="hover:bg-slate-"]:hover,
+.dark [class*="hover:bg-green-50"]:hover,
+.dark [class*="hover:bg-emerald-50"]:hover,
+.dark [class*="hover:bg-white"]:hover {
+  background-color: #1B422C !important;
+}
+
+/* Hover teks */
+.dark [class*="hover:text-gray-"]:hover,
+.dark [class*="hover:text-green-800"]:hover,
+.dark [class*="hover:text-emerald-800"]:hover {
+  color: #F0FFF4 !important;
+}
+
+/* Baris tabel */
+.dark tbody tr {
+  border-color: #244632;
+}
+
+.dark tbody tr:hover {
+  background-color: #153322;
+}
+
+/* Header tabel */
+.dark thead {
+  background-color: #0B1B12 !important;
+  color: #B8D0BE !important;
+}
+
+/* Tombol netral */
+.dark button:focus-visible,
+.dark a:focus-visible {
+  outline-color: #20A35D;
+}
+
+/* Scrollbar */
+.dark main::-webkit-scrollbar {
+  width: 9px;
+}
+
+.dark main::-webkit-scrollbar-track {
+  background: #06130D;
+}
+
+.dark main::-webkit-scrollbar-thumb {
+  background: #315840;
+  border-radius: 20px;
+}
+
+.dark main::-webkit-scrollbar-thumb:hover {
+  background: #20A35D;
+}
+
+/* Transisi hover yang konsisten */
+.dark button,
+.dark a,
+.dark input,
+.dark select,
+.dark textarea {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
