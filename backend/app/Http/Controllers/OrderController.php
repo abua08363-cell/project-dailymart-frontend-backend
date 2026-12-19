@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\PaymentSetting;
 use App\Models\Product;
+use App\Models\User;
+use App\Notifications\OrderActivityNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -258,6 +260,19 @@ class OrderController extends Controller
             'payment_proof_path' => $path,
             'payment_status' => 'pending_verification',
         ]);
+
+        User::query()
+            ->whereIn('role', ['admin', 'owner'])
+            ->each(function (User $user) use ($order) {
+                $user->notify(new OrderActivityNotification(
+                    type: 'payment_proof',
+                    orderId: (string) $order->id,
+                    orderNumber: $order->order_number,
+                    customerName: $order->customer_name,
+                    message: 'Bukti pembayaran diterima dari '.$order->customer_name,
+                ));
+            });
+
 
         if (
             $oldProofPath &&
@@ -527,6 +542,19 @@ class OrderController extends Controller
 
             return $order->load('items');
         });
+
+
+        User::query()
+            ->whereIn('role', ['admin', 'owner'])
+            ->each(function (User $user) use ($order) {
+                $user->notify(new OrderActivityNotification(
+                    type: 'new_order',
+                    orderId: (string) $order->id,
+                    orderNumber: $order->order_number,
+                    customerName: $order->customer_name,
+                    message: 'Pesanan baru dari '.$order->customer_name,
+                ));
+            });
 
         return response()->json([
             'message' => 'Pesanan berhasil dibuat.',

@@ -1,13 +1,48 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "../../store/auth";
 import { adminDark, toggleAdminTheme } from "../../composables/useDailyMartTheme";
+import { useAdminNotifications } from "../../composables/useAdminNotifications";
 
 defineEmits(["toggle-menu"]);
 
 const auth = useAuth();
 const route = useRoute();
+const router = useRouter();
+const notificationOpen = ref(false);
+
+const {
+  unreadCount,
+  notifications,
+  markAsRead,
+  markAllAsRead,
+} = useAdminNotifications();
+
+async function openNotification(notification) {
+  notificationOpen.value = false;
+
+  if (!notification.read_at) {
+    await markAsRead(notification.id);
+  }
+
+  const orderId = notification.data?.order_id;
+
+  if (orderId) {
+    router.push(`/admin/orders/${orderId}`);
+  }
+}
+
+function notificationDate(value) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 const now = ref(new Date());
 let timer;
 
@@ -118,7 +153,89 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
         </span>
       </div>
 
-      <div class="hidden h-8 w-px bg-gray-200 dark:bg-[#244632] lg:block"></div>
+      <div class="block h-8 w-px shrink-0 bg-gray-300 dark:bg-[#6B8A76]"></div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="relative">
+        <button
+          type="button"
+          aria-label="Buka notifikasi"
+          :aria-expanded="notificationOpen"
+          class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#315840] dark:bg-[#142B1D] dark:text-[#C6DCCB] dark:hover:border-emerald-500 dark:hover:bg-emerald-400/15 dark:hover:text-[#8CE6AF]"
+          @click="notificationOpen = !notificationOpen"
+        >
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+          </svg>
+
+          <span
+            v-if="unreadCount > 0"
+            class="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[9px] font-bold text-white dark:border-[#091A10]"
+          >
+            {{ unreadCount > 99 ? "99+" : unreadCount }}
+          </span>
+        </button>
+
+        <div
+          v-if="notificationOpen"
+          class="absolute right-0 top-[calc(100%+12px)] z-50 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-[#315840] dark:bg-[#10251A]"
+        >
+          <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-[#244632]">
+            <div>
+              <p class="text-sm font-bold text-gray-900 dark:text-[#F0F8F2]">Notifikasi</p>
+              <p class="mt-0.5 text-[11px] text-gray-500 dark:text-[#86A391]">{{ unreadCount }} belum dibaca</p>
+            </div>
+
+            <button
+              v-if="unreadCount > 0"
+              type="button"
+              class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 dark:text-[#8CE6AF]"
+              @click="markAllAsRead"
+            >
+              Baca semua
+            </button>
+          </div>
+
+          <div class="max-h-[360px] overflow-y-auto">
+            <button
+              v-for="notification in notifications"
+              :key="notification.id"
+              type="button"
+              class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 text-left transition hover:bg-emerald-50/70 dark:border-[#244632] dark:hover:bg-emerald-400/10"
+              @click="openNotification(notification)"
+            >
+              <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-[#8CE6AF]">
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7h18l-2 11H5L3 7Z" />
+                  <path d="M8 7a4 4 0 0 1 8 0" />
+                </svg>
+              </span>
+
+              <span class="min-w-0 flex-1">
+                <span class="flex items-start justify-between gap-2">
+                  <span class="text-xs font-semibold text-gray-800 dark:text-[#EAF5ED]">
+                    {{ notification.data?.message || "Aktivitas pesanan" }}
+                  </span>
+                  <span
+                    v-if="!notification.read_at"
+                    class="mt-1 h-2 w-2 shrink-0 rounded-full bg-red-500"
+                  ></span>
+                </span>
+
+                <span class="mt-1 block text-[10px] text-gray-500 dark:text-[#86A391]">
+                  {{ notification.data?.order_number || "" }} · {{ notificationDate(notification.created_at) }}
+                </span>
+              </span>
+            </button>
+
+            <div v-if="notifications.length === 0" class="px-4 py-10 text-center">
+              <p class="text-sm font-semibold text-gray-600 dark:text-[#C6DCCB]">Belum ada notifikasi</p>
+              <p class="mt-1 text-xs text-gray-400 dark:text-[#86A391]">Aktivitas pesanan akan muncul di sini.</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- THEME -->
       <button

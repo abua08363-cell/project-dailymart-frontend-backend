@@ -105,13 +105,13 @@ async function submit() {
       >
         <!-- Organic shapes -->
         <div
-          class="blob-a absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#e6f2ed]"
+          class="blob-a absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#e6f2ed] dark:bg-[#173D29]"
         ></div>
         <div
-          class="blob-b absolute bottom-10 left-12 h-72 w-72 rounded-full bg-[#edf5f1]"
+          class="blob-b absolute bottom-10 left-12 h-72 w-72 rounded-full bg-[#edf5f1] dark:bg-[#123321]"
         ></div>
         <div
-          class="blob-a absolute right-12 top-20 h-20 w-20 rounded-full bg-[#e5f0eb]"
+          class="blob-a absolute right-12 top-20 h-20 w-20 rounded-full bg-[#e5f0eb] dark:bg-[#173D29]"
         ></div>
 
         <div
@@ -158,10 +158,10 @@ async function submit() {
             class="relative flex h-[340px] w-full items-center justify-center"
           >
             <div
-              class="pulse-ring absolute h-[290px] w-[290px] rounded-full bg-[#dcece4]"
+              class="pulse-ring absolute h-[290px] w-[290px] rounded-full bg-[#dcece4] dark:bg-[#173D29]"
             ></div>
             <div
-              class="pulse-ring absolute h-[230px] w-[230px] rounded-full border border-white/80 bg-[#cce2d7]/70"
+              class="pulse-ring absolute h-[230px] w-[230px] rounded-full border border-white/80 bg-[#cce2d7]/70 dark:border-[#315840] dark:bg-[#1C4931]/70"
               style="animation-delay: 1.2s"
             ></div>
 

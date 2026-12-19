@@ -224,13 +224,15 @@ onBeforeUnmount(() => {
 
       <!-- TABLE -->
       <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[680px] text-left text-sm">
+        <table class="w-full min-w-[1050px] text-left text-sm">
           <thead class="bg-gray-50 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-500 dark:bg-[#091A10] dark:text-[#91AA98]">
             <tr>
               <th scope="col" class="px-6 py-4">Karyawan</th>
               <th scope="col" class="px-5 py-4">Jabatan</th>
               <th scope="col" class="px-5 py-4">Kontak</th>
-              <th scope="col" class="px-6 py-4 text-right">Aksi</th>
+              <th scope="col" class="px-5 py-4">Alamat</th>
+              <th scope="col" class="px-5 py-4">Catatan</th>
+              <th scope="col" class="px-6 py-4 text-center">Aksi</th>
             </tr>
           </thead>
 
@@ -278,8 +280,26 @@ onBeforeUnmount(() => {
                 {{ employee.phone || "—" }}
               </td>
 
+              <td class="max-w-[220px] px-5 py-4">
+                <p
+                  class="line-clamp-2 whitespace-normal text-xs leading-5 text-gray-600 dark:text-[#B5CCBA]"
+                  :title="employee.address || ''"
+                >
+                  {{ employee.address || "Alamat belum diisi" }}
+                </p>
+              </td>
+
+              <td class="max-w-[220px] px-5 py-4">
+                <p
+                  class="line-clamp-2 whitespace-normal text-xs leading-5 text-gray-600 dark:text-[#B5CCBA]"
+                  :title="employee.notes || ''"
+                >
+                  {{ employee.notes || "Tidak ada catatan" }}
+                </p>
+              </td>
+
               <td class="px-6 py-4">
-                <div class="flex justify-end gap-2">
+                <div class="flex justify-center gap-2">
                   <button
                     type="button"
                     class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-400/10 dark:text-[#8CE6AF] dark:hover:border-emerald-500 dark:hover:bg-emerald-400/20"
@@ -375,7 +395,7 @@ onBeforeUnmount(() => {
               Data yang dihapus tidak dapat dikembalikan.
             </p>
 
-            <div class="mt-7 flex justify-end gap-2">
+            <div class="mt-7 flex justify-center gap-2">
               <button
                 type="button"
                 class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-50 dark:border-[#315840] dark:text-[#D1E3D5] dark:hover:bg-[#1A3826]"

@@ -236,7 +236,7 @@ onMounted(() => loadProducts());
               <th class="px-5 py-4 text-right font-bold">Harga</th>
               <th class="px-5 py-4 text-left font-bold">Kedaluwarsa</th>
               <th class="px-5 py-4 text-left font-bold">Supplier</th>
-              <th class="px-5 py-4 text-right font-bold">Aksi</th>
+              <th class="px-5 py-4 text-center font-bold">Aksi</th>
             </tr>
           </thead>
 
@@ -366,7 +366,7 @@ onMounted(() => loadProducts());
                 </td>
 
                 <td class="whitespace-nowrap px-5 py-3.5">
-                  <div class="flex items-center justify-end gap-2">
+                  <div class="flex items-center justify-center gap-2">
                     <RouterLink
                       :to="{
                         name: 'products.edit',

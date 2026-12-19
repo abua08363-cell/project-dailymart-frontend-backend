@@ -211,7 +211,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
               <th scope="col" class="px-4 py-3">Kategori</th>
               <th scope="col" class="px-4 py-3">Deskripsi</th>
               <th scope="col" class="px-4 py-3 text-center">Produk</th>
-              <th scope="col" class="px-4 py-3 text-right">Aksi</th>
+              <th scope="col" class="px-4 py-3 text-center">Aksi</th>
             </tr>
           </thead>
 
@@ -351,7 +351,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
               </td>
 
               <td class="px-4 py-3">
-                <div class="flex justify-end gap-2">
+                <div class="flex justify-center gap-2">
                   <RouterLink
                     :to="{
                       name: 'categories.edit',
@@ -435,7 +435,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
               </div>
             </div>
 
-            <div class="mt-6 flex justify-end gap-2">
+            <div class="mt-6 flex justify-center gap-2">
               <button
                 type="button"
                 class="rounded-lg border border-gray-300 dark:border-[#315840] bg-white dark:bg-[#0B1B12] px-4 py-2 text-sm font-medium text-gray-700 dark:text-[#D1E3D5] hover:bg-emerald-50 dark:hover:bg-[#153322] disabled:opacity-50 transition-colors duration-200"

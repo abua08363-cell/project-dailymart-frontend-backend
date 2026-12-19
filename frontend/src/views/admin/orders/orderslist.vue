@@ -281,7 +281,7 @@ onMounted(() => loadOrders());
               </th>
               <th scope="col" class="px-5 py-3 font-medium">Status</th>
               <th scope="col" class="px-5 py-3 font-medium">Pembayaran</th>
-              <th scope="col" class="px-5 py-3 text-right font-medium">Aksi</th>
+              <th scope="col" class="px-5 py-3 text-center font-medium">Aksi</th>
             </tr>
           </thead>
 
@@ -371,7 +371,7 @@ onMounted(() => loadOrders());
                   </span>
                 </td>
 
-                <td class="px-5 py-3.5 text-right">
+                <td class="px-5 py-3.5 text-center">
                   <button
                     type="button"
                     class="inline-flex items-center rounded-lg border border-slate-300 bg-white dark:bg-[#0B1B12] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-[#D1E3D5] shadow-sm transition hover:bg-emerald-50 dark:hover:bg-[#153322] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"

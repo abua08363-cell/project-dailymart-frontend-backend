@@ -1,6 +1,7 @@
 <script setup>
 import { useRoute } from "vue-router";
 import { useAuth } from "../../store/auth";
+import { useAdminNotifications } from "../../composables/useAdminNotifications";
 
 defineProps({
   open: {
@@ -19,6 +20,7 @@ defineProps({
 
 const route = useRoute();
 const auth = useAuth();
+const { unreadCount } = useAdminNotifications();
 
 const menus = [
   { label: "Dashboard", path: "/admin/dashboard", icon: "▦" },
@@ -144,7 +146,15 @@ function isActive(path) {
             <span class="min-w-0 flex-1 truncate">{{ menu.label }}</span>
 
             <span
+              v-if="menu.path === '/admin/orders' && unreadCount > 0"
+              class="flex h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold leading-none text-white shadow-sm"
+            >
+              {{ unreadCount > 99 ? "99+" : unreadCount }}
+            </span>
+
+            <span
               v-if="isActive(menu.path)"
+
               class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-200"
             ></span>
           </RouterLink>

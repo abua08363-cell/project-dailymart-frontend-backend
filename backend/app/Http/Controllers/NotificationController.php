@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class NotificationController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'unread_count' => $user->unreadNotifications()->count(),
+            'order_action_count' => Order::query()
+                ->whereNull('archived_at')
+                ->where(function ($query) {
+                    $query->where('order_status', 'pending')
+                        ->orWhere('payment_status', 'pending_verification');
+                })
+                ->count(),
+            'notifications' => $user->notifications()
+                ->latest()
+                ->limit(10)
+                ->get(),
+        ]);
+    }
+
+    public function markAsRead(Request $request, string $id): JsonResponse
+    {
+        $notification = $request->user()
+            ->notifications()
+            ->where('id', $id)
+            ->firstOrFail();
+
+        $notification->markAsRead();
+
+        return response()->json([
+            'message' => 'Notifikasi ditandai sudah dibaca.',
+        ]);
+    }
+
+    public function markAllAsRead(Request $request): JsonResponse
+    {
+        $request->user()->unreadNotifications()
+            ->update(['read_at' => now()]);
+
+        return response()->json([
+            'message' => 'Semua notifikasi ditandai sudah dibaca.',
+        ]);
+    }
+}

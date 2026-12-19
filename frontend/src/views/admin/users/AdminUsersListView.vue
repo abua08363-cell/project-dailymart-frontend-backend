@@ -170,7 +170,7 @@ onMounted(loadUsers);
               <th class="px-5 py-4">Pengguna</th>
               <th class="px-5 py-4">Role</th>
               <th class="px-5 py-4">Tanggal dibuat</th>
-              <th class="px-5 py-4 text-right">Aksi</th>
+              <th class="px-5 py-4 text-center">Aksi</th>
             </tr>
           </thead>
 
@@ -233,7 +233,7 @@ onMounted(loadUsers);
               </td>
 
               <td class="px-5 py-4">
-                <div class="flex justify-end gap-2">
+                <div class="flex justify-center gap-2">
                   <button
                     type="button"
                     class="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition-colors duration-200 hover:bg-emerald-100 dark:border-[#244632] dark:text-[#D1E3D5] dark:hover:bg-[#17452D]"

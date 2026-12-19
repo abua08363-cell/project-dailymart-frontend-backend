@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentSettingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -46,6 +47,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('admin')->group(function () {
+        Route::get('/admin/notifications', [NotificationController::class, 'index']);
+        Route::patch('/admin/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+        Route::patch('/admin/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+
         Route::get('/admin/dashboard', [OrderController::class, 'dashboardSummary']);
         Route::get('/admin/reports/sales', [OrderController::class, 'salesReport']);
 
