@@ -1,5 +1,7 @@
 <template>
-  <section class="relative isolate min-h-[620px] overflow-hidden bg-[#f5f6ee] dark:bg-[#06130D]">
+  <section
+    class="relative isolate min-h-[620px] overflow-hidden bg-[#f5f6ee] dark:bg-[#06130D]"
+  >
     <!-- Soft background -->
     <div
       class="pointer-events-none absolute -left-40 -top-40 -z-10 h-[420px] w-[420px] rounded-full bg-[#e4eed6]/70 dark:bg-[#153322]/50 blur-3xl"
@@ -21,7 +23,9 @@
         style="--d: 100ms"
       >
         Fresh Groceries,
-        <span class="block text-[#2f7a2f] dark:text-[#80D6A0]">Better Living</span>
+        <span class="block text-[#2f7a2f] dark:text-[#80D6A0]"
+          >Better Living</span
+        >
       </h1>
 
       <p
@@ -50,7 +54,7 @@
 
         <a
           href="#promo"
-          class="inline-flex items-center rounded-[4px] border border-[#1d5a2a]/70 bg-white/60 dark:bg-[#10251A] px-7 py-3.5 text-xs font-bold uppercase tracking-wide text-[#1d5a2a] dark:text-[#A9DDB8] transition duration-500 ease-out hover:-translate-y-0.5 hover:bg-white dark:hover:bg-[#193D2A]"
+          class="inline-flex items-center rounded-[4px] border border-[#1d5a2a]/70 bg-white/60 dark:border-[#80D6A0]/40 dark:bg-[#10251A] px-7 py-3.5 text-xs font-bold uppercase tracking-wide text-[#1d5a2a] dark:text-[#A9DDB8] transition duration-500 ease-out hover:-translate-y-0.5 hover:bg-white dark:hover:bg-[#193D2A]"
         >
           Lihat Promo
         </a>
@@ -77,7 +81,9 @@
               {{ perk.title }}
             </b>
 
-            <span class="mt-0.5 block text-[10px] leading-4 text-[#6b736a] dark:text-[#9BB4A2]">
+            <span
+              class="mt-0.5 block text-[10px] leading-4 text-[#6b736a] dark:text-[#9BB4A2]"
+            >
               {{ perk.desc }}
             </span>
           </div>
@@ -87,17 +93,21 @@
 
     <!-- IMAGE: menempel ke tepi kanan layar, tanpa animasi -->
     <div
-      class="relative h-[320px] sm:h-[400px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%]"
+      class="relative h-[320px] sm:h-[400px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[52%]"
     >
       <img
         :src="imageSrc"
         alt="Sayuran dan buah segar di supermarket"
-        class="hero-img h-full w-full select-none object-cover object-center"
+        class="hero-img h-full w-full select-none object-cover object-[70%_bottom] dark:brightness-[0.92] dark:contrast-[1.03] dark:saturate-[1.1]"
         loading="eager"
         draggable="false"
         @error="onImageError"
       />
 
+      <!-- Overlay khusus dark mode: menyatukan tepi foto dengan background -->
+      <div
+        class="hero-dark-overlay pointer-events-none absolute inset-0 hidden dark:block"
+      ></div>
     </div>
   </section>
 </template>
@@ -115,7 +125,7 @@ defineProps({
 const FALLBACK =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=90";
 
-const imageSrc = ref("/hero-basket.png");
+const imageSrc = ref("/images/DailyMart.png");
 
 function onImageError() {
   if (imageSrc.value !== FALLBACK) {
@@ -146,16 +156,40 @@ function onImageError() {
     -webkit-mask-image: linear-gradient(
       to right,
       transparent 0%,
-      rgba(0, 0, 0, 0.5) 18%,
-      #000 40%
+      rgba(0, 0, 0, 0.6) 12%,
+      #000 30%
     );
     mask-image: linear-gradient(
       to right,
       transparent 0%,
-      rgba(0, 0, 0, 0.5) 18%,
-      #000 40%
+      rgba(0, 0, 0, 0.6) 12%,
+      #000 30%
     );
   }
+}
+
+/* DARK MODE: vignette lebih ringan supaya foto tetap cerah */
+.hero-dark-overlay {
+  background:
+    /* tepi kiri */
+    linear-gradient(
+      to right,
+      #06130d 0%,
+      rgba(6, 19, 13, 0.5) 15%,
+      rgba(6, 19, 13, 0.12) 35%,
+      transparent 55%
+    ),
+    /* tepi atas */
+    linear-gradient(
+        to bottom,
+        #06130d 0%,
+        rgba(6, 19, 13, 0.4) 12%,
+        transparent 32%
+      ),
+    /* tepi kanan */
+    linear-gradient(to left, rgba(6, 19, 13, 0.4) 0%, transparent 20%),
+    /* tint hijau gelap tipis */
+    linear-gradient(rgba(10, 32, 21, 0.12), rgba(10, 32, 21, 0.12));
 }
 
 @keyframes dm-rise {
