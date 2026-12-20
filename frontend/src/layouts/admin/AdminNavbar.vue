@@ -100,7 +100,7 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 flex h-[66px] min-h-[66px] shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white/95 px-3 backdrop-blur-xl transition-colors duration-200 dark:border-[#244632] dark:bg-[#091A10]/95 sm:h-[72px] sm:min-h-[72px] sm:px-5 lg:px-8">
+  <header class="admin-navbar sticky top-0 z-30 flex h-[66px] min-h-[66px] shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white/95 px-3 backdrop-blur-xl transition-colors duration-200 dark:border-[#244632] dark:bg-[#091A10]/95 sm:h-[72px] sm:min-h-[72px] sm:px-5 lg:px-8">
     <!-- LEFT -->
     <div class="flex min-w-0 items-center gap-3">
       <button
@@ -296,6 +296,72 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
 </template>
 
 <style scoped>
+.admin-navbar {
+  animation: navbar-enter 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.admin-navbar > div:first-child {
+  animation: navbar-content-enter 0.5s 0.08s both;
+}
+
+.admin-navbar > div:last-child {
+  animation: navbar-content-enter 0.5s 0.16s both;
+}
+
+.admin-navbar button {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.admin-navbar button:hover {
+  box-shadow: 0 5px 15px rgb(16 185 129 / 10%);
+}
+
+.admin-navbar button:active {
+  transform: scale(0.94);
+}
+
+.admin-navbar > div:last-child > div.relative > div.absolute {
+  animation: notification-enter 0.22s ease both;
+  transform-origin: top right;
+}
+
+@keyframes navbar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes navbar-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes notification-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

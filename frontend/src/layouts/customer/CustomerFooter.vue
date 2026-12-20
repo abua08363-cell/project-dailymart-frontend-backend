@@ -25,17 +25,23 @@
 
     <div class="text-white" :style="{ backgroundColor: customerDark ? '#031A10' : '#0e3022' }">
       <div
-        class="mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-10 px-5 pb-10 pt-4 sm:px-6 md:grid-cols-4 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.3fr] lg:gap-x-10 lg:px-8"
+        class="customer-footer-grid mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-10 px-5 pb-10 pt-4 sm:px-6 md:grid-cols-4 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.3fr] lg:gap-x-10 lg:px-8"
       >
         <div class="col-span-2 md:col-span-4 lg:col-span-1">
           <div class="flex items-center gap-3">
-            <span
-              class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-[#e3bf63]/60"
-              >🛒</span
-            >
-            <h2 class="font-display text-[26px] font-bold tracking-tight">
-              Daily<span class="italic text-[#e3bf63]">Mart</span>
-            </h2>
+            <img
+              src="/images/logoDailyMart.jpeg"
+              alt="DailyMart"
+              class="h-16 w-auto max-w-full rounded-xl object-contain transition duration-300 hover:scale-105"
+            />
+            <span class="flex flex-col leading-none">
+          <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">
+            Daily<span class="text-[#c49a45]">Mart</span>
+          </span>
+          <span class="mt-1.5 text-[9px] font-bold uppercase tracking-[3px] text-[#789080] dark:text-emerald-300">
+            Fresh Everyday
+          </span>
+        </span>
           </div>
 
           <p
@@ -284,6 +290,91 @@ onBeforeUnmount(() => {
   .pop-enter-active,
   .pop-leave-active {
     transition: none;
+  }
+}
+
+/* CUSTOMER FOOTER ANIMATIONS */
+.customer-footer-grid > div {
+  animation: dm-footer-enter 0.7s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.customer-footer-grid > div:nth-child(2) {
+  animation-delay: .08s;
+}
+
+.customer-footer-grid > div:nth-child(3) {
+  animation-delay: .16s;
+}
+
+.customer-footer-grid > div:nth-child(4) {
+  animation-delay: .24s;
+}
+
+.customer-footer-grid > div:nth-child(5) {
+  animation-delay: .32s;
+}
+
+.customer-footer-grid > div:nth-child(1) > div:first-child span {
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.customer-footer-grid > div:nth-child(1) > div:first-child span:hover {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.customer-footer-grid a[aria-label] {
+  transition:
+    transform .3s cubic-bezier(.22, 1, .36, 1),
+    background-color .3s ease,
+    color .3s ease;
+}
+
+.customer-footer-grid a[aria-label]:hover {
+  transform: translateY(-5px) rotate(5deg);
+}
+
+.customer-footer-grid .contact-icon {
+  transition:
+    transform .3s ease,
+    background-color .3s ease;
+}
+
+.customer-footer-grid li:hover .contact-icon {
+  transform: translateY(-2px);
+  background: rgba(227, 191, 99, .2);
+}
+
+.pay {
+  display: inline-block;
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease;
+}
+
+.pay:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, .18);
+}
+
+@keyframes dm-footer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-footer-grid > div {
+    animation: none !important;
+  }
+
+  .customer-footer-grid *,
+  .pay {
+    transition: none !important;
   }
 }
 </style>

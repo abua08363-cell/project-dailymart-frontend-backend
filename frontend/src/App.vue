@@ -68,7 +68,11 @@ async function logout() {
         <main
           :class="['min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 sm:p-5 lg:p-6', adminDark ? 'bg-[#06130D]' : 'bg-[#f5f7f6]']"
         >
-          <RouterView />
+          <RouterView v-slot="{ Component }">
+            <Transition name="admin-intro" mode="out-in" appear>
+              <component :is="Component" :key="route.path" />
+            </Transition>
+          </RouterView>
         </main>
 
         <AdminFooter class="shrink-0" />
@@ -89,4 +93,37 @@ async function logout() {
 .sidebar-fade-leave-to {
   opacity: 0;
 }
+
+.admin-intro-enter-active,
+.admin-intro-leave-active {
+  transition:
+    opacity 0.38s ease,
+    transform 0.38s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.38s ease;
+}
+
+.admin-intro-enter-from {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(3px);
+}
+
+.admin-intro-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-intro-enter-active,
+  .admin-intro-leave-active {
+    transition: none;
+  }
+
+  .admin-intro-enter-from,
+  .admin-intro-leave-to {
+    transform: none;
+    filter: none;
+  }
+}
+
 </style>

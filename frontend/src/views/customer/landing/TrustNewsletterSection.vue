@@ -3,7 +3,7 @@
     <!-- TESTIMONIAL -->
     <div
       v-reveal
-      class="relative overflow-hidden rounded-[28px] border border-[#eee6cc] dark:border-[#244632] bg-white dark:bg-[#10251A] p-7 shadow-sm"
+      class="relative overflow-hidden rounded-[28px] border border-[#eee6cc] dark:border-[#244632] bg-white dark:bg-transparent p-7 shadow-sm"
     >
       <span
         class="font-display absolute -top-2 right-5 text-8xl leading-none text-[#f1e7c6] dark:text-[#E7C66D]"

@@ -122,35 +122,19 @@ async function submit() {
             class="rise mb-8 flex w-full items-center gap-3"
             style="--d: 350ms"
           >
-            <div
-              class="logo-wiggle flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#c8ad68] bg-[#145238] text-white shadow-lg"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                class="h-8 w-8"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="9" cy="20" r="1" />
-                <circle cx="18" cy="20" r="1" />
-                <path
-                  d="M2 3h2l2.4 11.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"
-                />
-                <path d="M8 11h11M9 8l1 6M17 8l-1 6" />
-              </svg>
-            </div>
-
-            <div>
-              <p class="text-2xl font-black tracking-tight text-[#174a34] dark:text-[#F0F7F1]">
-                Daily<span class="text-[#b18b42]">Mart</span>
-              </p>
-              <p class="text-xs text-gray-500 dark:text-[#91AA98]">
-                Segar, berkualitas, setiap hari
-              </p>
-            </div>
+            <img
+              src="/images/logoDailyMart.jpeg"
+              alt="DailyMart"
+              class="logo-wiggle h-16 w-auto max-w-full rounded-xl object-contain"
+            />
+            <span class="flex flex-col leading-none">
+              <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">
+                Daily<span class="text-[#c49a45]">Mart</span>
+              </span>
+              <span class="mt-1.5 text-[9px] font-bold uppercase tracking-[3px] text-[#789080] dark:text-emerald-300">
+                Fresh Everyday
+              </span>
+            </span>
           </div>
 
           <!-- GROCERY ILLUSTRATION -->
@@ -379,31 +363,19 @@ async function submit() {
             class="rise mb-10 flex items-center gap-3 lg:hidden"
             style="--d: 300ms"
           >
-            <div
-              class="logo-wiggle flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-300/40 bg-emerald-700 text-white"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                class="h-7 w-7"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="9" cy="20" r="1" />
-                <circle cx="18" cy="20" r="1" />
-                <path
-                  d="M2 3h2l2.4 11.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"
-                />
-              </svg>
-            </div>
-            <div>
-              <p class="text-xl font-black text-white">DailyMart</p>
-              <p class="text-[10px] tracking-widest text-emerald-300">
-                GROCERY ADMIN
-              </p>
-            </div>
+            <img
+              src="/images/logoDailyMart.jpeg"
+              alt="DailyMart"
+              class="logo-wiggle h-16 w-auto max-w-full rounded-xl object-contain"
+            />
+            <span class="flex flex-col leading-none">
+              <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">
+                Daily<span class="text-[#c49a45]">Mart</span>
+              </span>
+              <span class="mt-1.5 text-[9px] font-bold uppercase tracking-[3px] text-[#789080] dark:text-emerald-300">
+                Fresh Everyday
+              </span>
+            </span>
           </div>
 
           <div class="mb-8">

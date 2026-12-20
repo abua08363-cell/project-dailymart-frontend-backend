@@ -21,7 +21,7 @@ class NotificationController extends Controller
                         ->orWhere('payment_status', 'pending_verification');
                 })
                 ->count(),
-            'notifications' => $user->notifications()
+            'notifications' => $user->unreadNotifications()
                 ->latest()
                 ->limit(10)
                 ->get(),

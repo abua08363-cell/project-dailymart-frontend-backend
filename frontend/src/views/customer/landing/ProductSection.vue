@@ -130,7 +130,7 @@
         v-for="(product, index) in filteredProducts"
         :key="product.id"
         v-reveal="(index % 5) * 70"
-        class="group relative flex flex-col overflow-hidden rounded-2xl border border-[#efe8d0] bg-white transition duration-300 ease-out hover:border-[#cfe0bd] hover:shadow-xl hover:shadow-[#123d28]/10 motion-safe:hover:-translate-y-1 dark:border-transparent dark:bg-white/[0.05] dark:hover:bg-white/[0.08] dark:hover:shadow-none"
+        class="group relative flex flex-col overflow-hidden rounded-2xl border border-[#efe8d0] bg-white transition duration-300 ease-out hover:border-[#cfe0bd] hover:shadow-xl hover:shadow-[#123d28]/10 motion-safe:hover:-translate-y-1 dark:border-[#244632] dark:bg-[#10251A] dark:hover:bg-[#153322] dark:hover:shadow-none"
       >
         <!-- badges -->
         <span

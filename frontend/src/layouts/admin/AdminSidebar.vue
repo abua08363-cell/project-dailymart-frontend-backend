@@ -62,37 +62,20 @@ function isActive(path) {
     <div
       class="flex h-[74px] shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5 dark:border-white/[0.07]"
     >
-      <div class="flex items-center gap-3">
-        <div
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#d6bd72] bg-gradient-to-br from-emerald-500 to-[#073b2a] text-white shadow-lg shadow-black/20"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            class="h-[18px] w-[18px]"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="9" cy="20" r="1" />
-            <circle cx="18" cy="20" r="1" />
-            <path
-              d="M2 3h2l2.4 11.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"
-            />
-            <path d="M8 11h11M9 8l1 6M17 8l-1 6" />
-          </svg>
-        </div>
-
+      <div class="flex min-w-0 items-center gap-3.5">
+        <img
+          src="/images/logoDailyMart.jpeg"
+          alt="DailyMart"
+          class="h-14 w-14 shrink-0 rounded-xl object-contain transition duration-300 hover:scale-105"
+        />
         <div class="min-w-0">
-          <p class="text-[18px] font-bold tracking-tight text-white">
-            DailyMart
+          <p class="whitespace-nowrap text-[20px] font-black leading-none tracking-[-0.8px] text-white">
+            Daily<span class="text-[#d6b15e]">Mart</span>
           </p>
-          <p
-            class="mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-emerald-300"
-          >
+          <p class="mt-2 text-[9px] font-bold uppercase tracking-[2.5px] text-emerald-300">
             Grocery Admin
           </p>
+          <div class="mt-2 h-[2px] w-9 rounded-full bg-[#d6b15e]"></div>
         </div>
       </div>
 
@@ -117,12 +100,13 @@ function isActive(path) {
       </p>
 
       <nav class="space-y-1">
-        <template v-for="menu in menus" :key="menu.label">
+        <template v-for="(menu, index) in menus" :key="menu.label">
           <RouterLink
             v-if="!menu.ownerOnly || auth.user?.role === 'owner'"
             :to="menu.path"
             @click="onClose"
-            class="group relative flex min-w-0 items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all duration-200"
+            class="sidebar-menu-item group relative flex min-w-0 items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all duration-300"
+            :style="{ '--menu-index': index }"
             :class="
               isActive(menu.path)
                 ? 'bg-emerald-600/30 text-white shadow-lg shadow-black/15 ring-1 ring-emerald-300/20 dark:bg-emerald-400/15 dark:ring-emerald-300/15'
@@ -130,11 +114,11 @@ function isActive(path) {
           >
             <span
               v-if="isActive(menu.path)"
-              class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-emerald-300"
+              class="sidebar-active-indicator absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-emerald-300"
             ></span>
 
             <span
-              class="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-xl text-sm transition"
+              class="sidebar-menu-icon flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-xl text-sm transition-all duration-300"
               :class="
                 isActive(menu.path)
                   ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-950/30'
@@ -166,7 +150,7 @@ function isActive(path) {
     <div class="shrink-0 border-t border-white/10 bg-[#0f3525] px-4 py-3 dark:border-white/[0.07] dark:bg-[#06130D]">
       <button
         type="button"
-        class="group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[11px] font-semibold text-red-200 transition hover:bg-red-400/10 hover:text-red-100"
+        class="sidebar-logout group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[11px] font-semibold text-red-200 transition-all duration-300 hover:bg-red-400/10 hover:text-red-100"
         @click="onLogout"
       >
         <span
@@ -183,3 +167,70 @@ function isActive(path) {
     </div>
   </aside>
 </template>
+
+
+<style scoped>
+.sidebar-menu-item {
+  animation: sidebar-menu-enter 0.45s both;
+  animation-delay: calc(var(--menu-index, 0) * 45ms);
+}
+
+.sidebar-menu-item:hover {
+  transform: translateX(5px);
+}
+
+.sidebar-menu-icon {
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sidebar-menu-item:hover .sidebar-menu-icon {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+.sidebar-active-indicator {
+  animation: sidebar-indicator-enter 0.3s ease both;
+}
+
+.sidebar-logout:hover span:first-child {
+  transform: translateX(3px) rotate(-8deg);
+}
+
+@keyframes sidebar-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sidebar-indicator-enter {
+  from {
+    opacity: 0;
+    transform: scaleY(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-menu-item,
+  .sidebar-active-indicator {
+    animation: none;
+  }
+
+  .sidebar-menu-item,
+  .sidebar-menu-icon,
+  .sidebar-logout span:first-child {
+    transition: none;
+    transform: none;
+  }
+}
+</style>

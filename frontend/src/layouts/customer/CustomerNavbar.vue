@@ -31,7 +31,7 @@
   <!-- HEADER -->
   <header
     :class="[
-      'sticky top-0 z-40 transition-all duration-500 ease-out',
+      'customer-navbar sticky top-0 z-40 transition-all duration-500 ease-out',
       scrolled
         ? 'bg-[#fffdf7]/90 dark:bg-[#09180F]/95 shadow-[0_8px_28px_rgba(14,48,34,.10)] dark:shadow-black/30 backdrop-blur-xl'
         : 'bg-[#fffdf7] dark:bg-[#09180F] shadow-[0_1px_0_#efe8d0] dark:shadow-[0_1px_0_#244632]',
@@ -45,32 +45,23 @@
       ]"
     >
       <!-- Logo -->
-      <RouterLink to="/" class="min-w-fit" aria-label="Daily Mart - Beranda">
-        <div class="group flex items-center gap-2.5 sm:gap-3">
-          <span
-            :class="[
-              'flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#1f6b44] to-[#0e3022] shadow-lg shadow-[#0e3022]/25 ring-2 ring-[#e3bf63]/70 transition duration-500 ease-out group-hover:rotate-6 group-hover:scale-105',
-              scrolled
-                ? 'h-9 w-9 text-base'
-                : 'h-10 w-10 text-lg sm:h-11 sm:w-11 sm:text-xl',
-            ]"
-          >
-            🛒
+      <RouterLink to="/" class="flex min-w-fit items-center gap-2" aria-label="Daily Mart - Beranda">
+        <img
+          src="/images/logoDailyMart.jpeg"
+          alt="DailyMart"
+          :class="[
+            'w-auto rounded-xl object-contain transition-all duration-500 ease-out group-hover:scale-105',
+            scrolled ? 'h-10 sm:h-11' : 'h-12 sm:h-14',
+          ]"
+        />
+        <span class="flex flex-col leading-none">
+          <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">
+            Daily<span class="text-[#c49a45]">Mart</span>
           </span>
-          <div class="leading-none">
-            <h1
-              class="font-display text-[21px] font-bold tracking-tight text-[#123d28] dark:text-[#F0F7F1] sm:text-[24px]"
-            >
-              Daily<span class="italic text-[#b8912f] dark:text-[#E7C66D]">Mart</span>
-            </h1>
-            <p
-              v-show="!scrolled"
-              class="mt-1 hidden text-[11px] text-[#8a917f] dark:text-[#9BB4A2] sm:block"
-            >
-              Segar, berkualitas, setiap hari
-            </p>
-          </div>
-        </div>
+          <span class="mt-1.5 text-[9px] font-bold uppercase tracking-[3px] text-[#789080] dark:text-emerald-300">
+            Fresh Everyday
+          </span>
+        </span>
       </RouterLink>
 
       <!-- SEARCH (desktop / tablet) -->
@@ -426,6 +417,80 @@ onBeforeUnmount(() => {
   .marquee-track,
   .badge-pop {
     animation: none;
+  }
+}
+
+/* CUSTOMER NAVBAR ANIMATIONS */
+.customer-navbar > div:first-child {
+  animation: dm-navbar-enter 0.65s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.customer-navbar > div:nth-child(2) {
+  animation: dm-navbar-search 0.75s ease both;
+}
+
+.customer-navbar nav {
+  animation: dm-navbar-enter 0.8s ease both;
+}
+
+.customer-navbar nav a {
+  transition:
+    transform 0.3s cubic-bezier(.22, 1, .36, 1),
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.customer-navbar nav a:hover {
+  transform: translateY(-2px);
+}
+
+.customer-navbar button {
+  transition:
+    transform 0.3s cubic-bezier(.22, 1, .36, 1),
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.customer-navbar button:hover {
+  transform: translateY(-2px);
+}
+
+.customer-navbar button:active {
+  transform: scale(.96);
+}
+
+@keyframes dm-navbar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dm-navbar-search {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-navbar > div,
+  .customer-navbar nav {
+    animation: none !important;
+  }
+
+  .customer-navbar nav a,
+  .customer-navbar button {
+    transition: none !important;
   }
 }
 </style>
