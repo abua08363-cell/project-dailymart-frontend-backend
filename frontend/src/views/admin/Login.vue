@@ -125,7 +125,7 @@ async function submit() {
             <img
               src="/images/logoDailyMart.jpeg"
               alt="DailyMart"
-              class="logo-wiggle h-16 w-auto max-w-full rounded-xl object-contain"
+              class="logo-wiggle h-16 w-auto max-w-full rounded-full object-cover"
             />
             <span class="flex flex-col leading-none">
               <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">
@@ -366,7 +366,7 @@ async function submit() {
             <img
               src="/images/logoDailyMart.jpeg"
               alt="DailyMart"
-              class="logo-wiggle h-16 w-auto max-w-full rounded-xl object-contain"
+              class="logo-wiggle h-16 w-auto max-w-full rounded-full object-cover"
             />
             <span class="flex flex-col leading-none">
               <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">

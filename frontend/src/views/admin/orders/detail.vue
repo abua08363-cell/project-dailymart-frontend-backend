@@ -108,6 +108,10 @@ function paymentMethodLabel(method) {
   return "COD";
 }
 
+function printReceipt() {
+  window.print();
+}
+
 async function loadDetail() {
   loading.value = true;
   errorMessage.value = "";
@@ -265,6 +269,18 @@ onBeforeUnmount(() => {
               <path d="M12.5 4.5 7 10l5.5 5.5" />
             </svg>
             Kembali
+          </button>
+
+          <button
+            v-if="order && !loading"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            @click="printReceipt"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M5 7V3h10v4M5 14H3V8h14v6h-2M5 11h10v6H5z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Cetak Struk
           </button>
 
           <button
@@ -683,5 +699,199 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+
+    <!-- STRUK CETAK THERMAL 80 MM -->
+    <section v-if="order" class="receipt-print" aria-label="Struk pembelian DailyMart">
+      <header class="receipt-center">
+        <img
+          src="/images/logoDailyMart.jpeg"
+          alt="DailyMart"
+          class="receipt-logo"
+        />
+        <h1>DailyMart</h1>
+        <p>GROCERY STORE</p>
+        <div class="receipt-divider"></div>
+        <p>STRUK PEMBELIAN</p>
+      </header>
+
+      <div class="receipt-meta">
+        <div><span>No. Pesanan</span><strong>{{ order.order_number }}</strong></div>
+        <div><span>Tanggal</span><strong>{{ formatDate(order.created_at) }}</strong></div>
+        <div><span>Pelanggan</span><strong>{{ order.customer_name }}</strong></div>
+        <div><span>Telepon</span><strong>{{ order.customer_phone }}</strong></div>
+        <div><span>Alamat</span><strong>{{ order.shipping_address }}</strong></div>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-items">
+        <div v-for="item in order.items || []" :key="item.id" class="receipt-item">
+          <strong>{{ item.product_name }}</strong>
+          <div class="receipt-item-detail">
+            <span>{{ item.quantity }} x {{ formatPrice(item.price) }}</span>
+            <strong>{{ formatPrice(item.subtotal) }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-total">
+        <div><span>Subtotal</span><strong>{{ formatPrice(order.subtotal) }}</strong></div>
+        <div><span>Ongkos kirim</span><strong>{{ formatPrice(order.shipping_cost) }}</strong></div>
+        <div class="receipt-grand-total">
+          <span>TOTAL</span><strong>{{ formatPrice(order.total) }}</strong>
+        </div>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-meta">
+        <div><span>Metode bayar</span><strong>{{ paymentMethodLabel(order.payment_method) }}</strong></div>
+        <div><span>Status bayar</span><strong>{{ paymentLabel(order.payment_status) }}</strong></div>
+        <div><span>Status pesanan</span><strong>{{ statusLabel(order.order_status) }}</strong></div>
+      </div>
+
+      <footer class="receipt-center receipt-thanks">
+        <div class="receipt-divider"></div>
+        <strong>TERIMA KASIH</strong>
+        <p>Sudah berbelanja di DailyMart.</p>
+        <p>Simpan struk ini sebagai bukti pembelian.</p>
+        <p class="receipt-code">{{ order.order_number }}</p>
+        <p>Selamat berbelanja kembali!</p>
+      </footer>
+    </section>
   </div>
 </template>
+
+<style>
+.receipt-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+
+  html,
+  body {
+    width: 80mm !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .receipt-print,
+  .receipt-print * {
+    visibility: visible !important;
+  }
+
+  .receipt-print {
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 72mm !important;
+    padding: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10px !important;
+    line-height: 1.45 !important;
+  }
+
+  .receipt-center {
+    text-align: center;
+  }
+
+  .receipt-logo {
+    display: block;
+    width: 17mm;
+    height: 17mm;
+    margin: 0 auto 5px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .receipt-center h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .receipt-center p {
+    margin: 2px 0;
+  }
+
+  .receipt-center h1 + p {
+    font-size: 8px;
+    letter-spacing: 2px;
+    font-weight: bold;
+  }
+
+  .receipt-divider {
+    margin: 9px 0;
+    border-top: 1px dashed #555;
+  }
+
+  .receipt-meta > div,
+  .receipt-total > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .receipt-meta strong,
+  .receipt-total strong {
+    max-width: 58%;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-items {
+    margin: 8px 0;
+  }
+
+  .receipt-item {
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-item-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .receipt-grand-total {
+    margin-top: 8px !important;
+    padding-top: 7px;
+    border-top: 1px solid #000;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .receipt-thanks {
+    margin-top: 12px;
+    font-size: 9px;
+  }
+
+  .receipt-code {
+    margin-top: 10px !important;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+  }
+}
+</style>

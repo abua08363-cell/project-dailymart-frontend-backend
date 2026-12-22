@@ -50,7 +50,7 @@
           src="/images/logoDailyMart.jpeg"
           alt="DailyMart"
           :class="[
-            'w-auto rounded-xl object-contain transition-all duration-500 ease-out group-hover:scale-105',
+            'w-auto rounded-full object-cover transition-all duration-500 ease-out group-hover:scale-105',
             scrolled ? 'h-10 sm:h-11' : 'h-12 sm:h-14',
           ]"
         />

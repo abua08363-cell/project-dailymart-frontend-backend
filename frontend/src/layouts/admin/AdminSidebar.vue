@@ -66,7 +66,7 @@ function isActive(path) {
         <img
           src="/images/logoDailyMart.jpeg"
           alt="DailyMart"
-          class="h-14 w-14 shrink-0 rounded-xl object-contain transition duration-300 hover:scale-105"
+          class="h-12 w-12 shrink-0 rounded-full object-cover transition duration-300 hover:scale-105"
         />
         <div class="min-w-0">
           <p class="whitespace-nowrap text-[20px] font-black leading-none tracking-[-0.8px] text-white">

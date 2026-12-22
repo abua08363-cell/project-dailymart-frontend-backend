@@ -21,6 +21,7 @@ const uploadLoading = ref(false);
 const errorMessage = ref("");
 const uploadMessage = ref("");
 const paymentInfoError = ref("");
+const showReceipt = ref(false);
 
 /* ---------- state animasi ---------- */
 const visible = ref(false); // memicu animasi masuk / keluar modal
@@ -171,7 +172,12 @@ async function copyText(text, key) {
 
 /* ---------- tutup modal dengan animasi ---------- */
 function closeModal() {
+  showReceipt.value = false;
   visible.value = false;
+}
+
+function printReceipt() {
+  window.print();
 }
 
 function onKeydown(event) {
@@ -1155,14 +1161,92 @@ onBeforeUnmount(() => {
           <p class="text-[11px] text-gray-400 dark:text-[#91AA98] sm:text-xs">
             DailyMart · Belanja mudah setiap hari
           </p>
-          <button
-            type="button"
-            class="rounded-xl border border-gray-200 px-5 py-2 text-xs font-bold text-gray-600 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-[#123d28] active:translate-y-0 dark:border-[#315840] dark:bg-[#10251A] dark:text-[#D1E3D5] dark:hover:bg-[#153322] dark:hover:text-[#F0F7F1]"
-            @click="closeModal"
-          >
-            Tutup
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              v-if="order"
+              type="button"
+              class="rounded-xl bg-[#123d28] px-4 py-2 text-xs font-bold text-white"
+              @click="showReceipt = true"
+            >
+              Lihat Struk
+            </button>
+            <button
+              type="button"
+              class="rounded-xl border border-gray-200 px-5 py-2 text-xs font-bold text-gray-600 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-[#123d28] active:translate-y-0 dark:border-[#315840] dark:bg-[#10251A] dark:text-[#D1E3D5] dark:hover:bg-[#153322] dark:hover:text-[#F0F7F1]"
+              @click="closeModal"
+            >
+              Tutup
+            </button>
+          </div>
         </footer>
+      </div>
+
+      <!-- PRATINJAU STRUK CUSTOMER -->
+      <div
+        v-if="showReceipt && order"
+        class="receipt-overlay fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-4"
+        @click.self="showReceipt = false"
+      >
+        <div class="receipt-dialog w-full max-w-md rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
+          <div class="receipt-actions mb-4 flex items-center justify-between gap-3">
+            <p class="text-sm font-bold text-gray-800">Pratinjau Struk</p>
+            <button type="button" class="rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-600" @click="showReceipt = false">
+              Tutup
+            </button>
+          </div>
+
+          <section class="receipt-paper mx-auto w-full max-w-[72mm] bg-white px-2 py-3 font-mono text-[11px] leading-[1.45] text-black">
+            <div class="text-center">
+              <img src="/images/logoDailyMart.jpeg" alt="Logo DailyMart" class="mx-auto mb-2 h-12 w-12 rounded-full object-cover" />
+              <h2 class="text-base font-extrabold tracking-wide">DailyMart</h2>
+              <p class="text-[10px]">Belanja mudah setiap hari</p>
+              <p class="mt-2 border-y border-dashed border-black py-2 font-bold">STRUK PEMBELIAN</p>
+            </div>
+
+            <div class="my-3 space-y-1">
+              <div class="flex justify-between gap-2"><span>No. Pesanan</span><span class="text-right font-bold">{{ order.order_number }}</span></div>
+              <div class="flex justify-between gap-2"><span>Tanggal</span><span class="text-right">{{ formatDate(order.created_at) }}</span></div>
+              <div class="flex justify-between gap-2"><span>Pelanggan</span><span class="text-right">{{ order.customer_name }}</span></div>
+              <div class="flex justify-between gap-2"><span>No. WhatsApp</span><span class="text-right">{{ order.customer_phone }}</span></div>
+            </div>
+
+            <div class="border-y border-dashed border-black py-2">
+              <div v-for="(item, index) in (order.items || [])" :key="item.id || index" class="mb-2 last:mb-0">
+                <p class="break-words font-bold">{{ item.product_name }}</p>
+                <div class="flex justify-between gap-2">
+                  <span>{{ item.quantity }} x {{ formatPrice(item.price) }}</span>
+                  <span>{{ formatPrice(item.subtotal) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="my-3 space-y-1">
+              <div class="flex justify-between gap-2"><span>Subtotal</span><span>{{ formatPrice(order.subtotal) }}</span></div>
+              <div class="flex justify-between gap-2"><span>Ongkos kirim</span><span>{{ formatPrice(order.shipping_cost) }}</span></div>
+              <div class="mt-2 flex justify-between gap-2 border-t border-dashed border-black pt-2 text-sm font-extrabold"><span>TOTAL</span><span>{{ formatPrice(order.total) }}</span></div>
+            </div>
+
+            <div class="space-y-1 border-t border-dashed border-black pt-2">
+              <div class="flex justify-between gap-2"><span>Metode bayar</span><span class="text-right">{{ paymentMethodLabels[order.payment_method] || order.payment_method }}</span></div>
+              <div class="flex justify-between gap-2"><span>Status bayar</span><span class="text-right font-bold">{{ paymentStatusLabels[order.payment_status] || order.payment_status }}</span></div>
+              <div class="flex justify-between gap-2"><span>Status pesanan</span><span class="text-right">{{ orderStatusLabels[order.order_status] || order.order_status }}</span></div>
+            </div>
+
+            <div class="mt-4 border-t border-dashed border-black pt-3 text-center">
+              <p class="font-bold">Terima kasih telah berbelanja!</p>
+              <p class="mt-1 text-[10px]">Simpan struk ini sebagai bukti transaksi.</p>
+            </div>
+          </section>
+
+          <div class="receipt-actions mt-5 flex flex-col gap-2 sm:flex-row">
+            <button type="button" class="flex-1 rounded-xl bg-[#123d28] px-4 py-3 text-sm font-bold text-white" @click="printReceipt">
+              Cetak Struk / Simpan PDF
+            </button>
+            <button type="button" class="rounded-xl border border-gray-200 px-4 py-3 text-sm font-bold text-gray-600" @click="showReceipt = false">
+              Kembali
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </Transition>
@@ -1633,4 +1717,64 @@ onBeforeUnmount(() => {
     stroke-dashoffset: 0;
   }
 }
+
+/* ============ STRUK THERMAL CUSTOMER ============ */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+
+  :global(html),
+  :global(body) {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  :global(body *) {
+    visibility: hidden !important;
+  }
+
+  .receipt-overlay,
+  .receipt-overlay * {
+    visibility: visible !important;
+  }
+
+  .receipt-overlay {
+    position: absolute !important;
+    top: 0 !important;
+    left: 50% !important;
+    display: block !important;
+    width: 72mm !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    transform: translateX(-50%) !important;
+    background: #fff !important;
+  }
+
+  .receipt-dialog {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .receipt-paper {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .receipt-actions {
+    display: none !important;
+  }
+}
+
 </style>

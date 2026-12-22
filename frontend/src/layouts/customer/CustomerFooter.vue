@@ -32,7 +32,7 @@
             <img
               src="/images/logoDailyMart.jpeg"
               alt="DailyMart"
-              class="h-16 w-auto max-w-full rounded-xl object-contain transition duration-300 hover:scale-105"
+              class="h-16 w-auto max-w-full rounded-full object-cover transition duration-300 hover:scale-105"
             />
             <span class="flex flex-col leading-none">
           <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">
