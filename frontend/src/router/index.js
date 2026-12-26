@@ -1,8 +1,10 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuth } from "../store/auth";
+import { useCustomerAuth } from "../store/customerAuth";
 
 import LandingPage from "../views/customer/LandingPage.vue";
 import CustomerTransactionsPage from "../views/customer/transactions/CustomerTransactionsPage.vue";
+import CustomerServicePage from "../views/customer/CustomerServicePage.vue";
 import Login from "../views/admin/Login.vue";
 import DashboardView from "../views/admin/dashboard/DashboardView.vue";
 import OrdersList from "../views/admin/orders/orderslist.vue";
@@ -21,6 +23,9 @@ import SalesReportView from "../views/admin/reports/SalesReportView.vue";
 import AdminUsersListView from "../views/admin/users/AdminUsersListView.vue";
 import AdminUserFormView from "../views/admin/users/AdminUserFormView.vue";
 import ReviewsListView from "../views/admin/reviews/ReviewsListView.vue";
+import CustomerLogin from "../views/customer/auth/CustomerLogin.vue";
+import CustomerRegister from "../views/customer/auth/CustomerRegister.vue";
+import CustomerAccount from "../views/customer/auth/CustomerAccount.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -31,9 +36,32 @@ const router = createRouter({
       component: LandingPage,
     },
     {
+      path: "/akun/login",
+      name: "customer.login",
+      component: CustomerLogin,
+      meta: { customerGuestOnly: true },
+    },
+    {
+      path: "/akun/daftar",
+      name: "customer.register",
+      component: CustomerRegister,
+      meta: { customerGuestOnly: true },
+    },
+    {
+      path: "/akun",
+      name: "customer.account",
+      component: CustomerAccount,
+      meta: { requiresCustomerAuth: true },
+    },
+    {
       path: "/transaksi",
       name: "customer.transactions",
       component: CustomerTransactionsPage,
+    },
+    {
+      path: "/bantuan/:slug",
+      name: "customer.help",
+      component: CustomerServicePage,
     },
     {
       path: "/admin/login",
@@ -166,28 +194,48 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuth();
+  const customerAuth = useCustomerAuth();
 
-  if (to.meta.requiresAuth && !auth.isLoggedIn) {
-    return {
-      name: "login",
-      query: { redirect: to.fullPath },
-    };
-  }
+  // Area admin memakai token admin saja.
+  if (to.meta.requiresAuth || to.meta.guestOnly || to.path.startsWith("/admin")) {
+    if (to.meta.requiresAuth && !auth.isLoggedIn) {
+      return { name: "login", query: { redirect: to.fullPath } };
+    }
 
-  if (auth.isLoggedIn && !auth.user) {
-    try {
-      await auth.fetchUser();
-    } catch {
-      return { name: "login" };
+    if (auth.isLoggedIn && !auth.user) {
+      try {
+        await auth.fetchUser();
+      } catch {
+        auth.clearSession();
+        if (to.meta.requiresAuth) return { name: "login" };
+      }
+    }
+
+    if (to.meta.ownerOnly && auth.user?.role !== "owner") {
+      return { name: "dashboard" };
+    }
+
+    if (to.meta.guestOnly && auth.isLoggedIn) {
+      return { name: "dashboard" };
     }
   }
 
-  if (to.meta.ownerOnly && auth.user?.role !== "owner") {
-    return { name: "dashboard" };
+  // Area customer memakai token customer yang terpisah.
+  if (to.meta.requiresCustomerAuth && !customerAuth.isLoggedIn) {
+    return { name: "customer.login", query: { redirect: to.fullPath } };
   }
 
-  if (to.meta.guestOnly && auth.isLoggedIn) {
-    return { name: "dashboard" };
+  if (to.meta.requiresCustomerAuth && customerAuth.isLoggedIn && !customerAuth.user) {
+    try {
+      await customerAuth.fetchUser();
+    } catch {
+      customerAuth.clearSession();
+      return { name: "customer.login" };
+    }
+  }
+
+  if (to.meta.customerGuestOnly && customerAuth.isLoggedIn) {
+    return { name: "customer.account" };
   }
 });
 

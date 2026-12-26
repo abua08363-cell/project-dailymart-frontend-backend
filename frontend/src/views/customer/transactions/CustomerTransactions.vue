@@ -1,14 +1,16 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import client from "../../../api/client";
+import customerClient from "../../../api/customerClient";
 import {
   lookupCustomerOrder,
   uploadCustomerPaymentProof,
 } from "../../../api/orders";
 
 const props = defineProps({
-  orderNumber: { type: String, required: true },
-  customerPhone: { type: String, required: true },
+  orderNumber: { type: String, default: "" },
+  customerPhone: { type: String, default: "" },
+  orderId: { type: [Number, String], default: null },
 });
 
 const emit = defineEmits(["close"]);
@@ -200,10 +202,19 @@ async function searchOrder() {
   loading.value = true;
 
   try {
-    const result = await lookupCustomerOrder({
-      order_number: props.orderNumber,
-      customer_phone: props.customerPhone,
-    });
+    let result;
+
+    if (props.orderId) {
+      const response = await customerClient.get(
+        `/customer/orders/${props.orderId}`
+      );
+      result = response.data;
+    } else {
+      result = await lookupCustomerOrder({
+        order_number: props.orderNumber,
+        customer_phone: props.customerPhone,
+      });
+    }
 
     order.value = result.data;
     reviewedProductIds.value = result.reviewed_product_ids ?? [];
@@ -249,7 +260,7 @@ async function submitReview(item) {
   try {
     const response = await client.post("/reviews", {
       order_number: order.value.order_number,
-      customer_phone: props.customerPhone,
+      customer_phone: order.value.customer_phone,
       product_id: productId,
       rating: form.rating,
       comment: form.comment.trim() || null,
@@ -316,7 +327,7 @@ async function submitPaymentProof() {
   try {
     const formData = new FormData();
     formData.append("order_number", order.value.order_number);
-    formData.append("customer_phone", props.customerPhone);
+    formData.append("customer_phone", order.value.customer_phone);
     formData.append("payment_proof", selectedProof.value);
 
     const result = await uploadCustomerPaymentProof(formData);

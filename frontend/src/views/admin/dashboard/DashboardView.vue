@@ -631,7 +631,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
                   r="15.915"
                   fill="none"
                   stroke-width="4"
-                  class="stroke-slate-100"
+                  class="stroke-slate-100 dark:stroke-[#244632]"
                 />
                 <circle
                   v-for="segment in donutSegments"
@@ -801,7 +801,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
           {{ chartError }}
           <button
             type="button"
-            class="ml-1 font-medium underline underline-offset-2"
+            class="ml-1 font-medium text-red-700 underline underline-offset-2 dark:text-red-300"
             @click="loadSalesChart"
           >
             Coba lagi
@@ -841,14 +841,14 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
                 :x2="chartWidth - PAD_R"
                 :y1="g.y"
                 :y2="g.y"
-                :class="index === 0 ? 'stroke-slate-300' : 'stroke-slate-100'"
+                :class="index === 0 ? 'stroke-slate-300 dark:stroke-[#45634f]' : 'stroke-slate-100 dark:stroke-[#244632]'"
               />
               <text
                 :x="PAD_L - 8"
                 :y="g.y + 4"
                 text-anchor="end"
                 font-size="11"
-                class="fill-slate-400"
+                class="fill-slate-400 dark:fill-[#789381]"
               >
                 {{ g.label }}
               </text>
@@ -871,7 +871,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
               :y1="PAD_T"
               :y2="PAD_T + chart.innerH"
               stroke-dasharray="3 3"
-              class="stroke-slate-300"
+              class="stroke-slate-300 dark:stroke-[#45634f]"
             />
 
             <template v-for="(p, i) in chart.points" :key="p.key">
@@ -890,7 +890,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
                 :y="CHART_H - 10"
                 text-anchor="middle"
                 font-size="11"
-                class="fill-slate-500"
+                class="fill-slate-500 dark:fill-[#91AA98]"
               >
                 {{ shortDateFormatter.format(p.date) }}
               </text>
@@ -921,7 +921,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
         </div>
       </div>
 
-      <p v-if="chartTruncated" class="mt-3 text-xs text-amber-700">
+      <p v-if="chartTruncated" class="mt-3 text-xs text-amber-700 dark:text-amber-300">
         Data sangat banyak, grafik hanya memuat {{ MAX_REPORT_PAGES }} halaman
         pertama dari laporan.
       </p>

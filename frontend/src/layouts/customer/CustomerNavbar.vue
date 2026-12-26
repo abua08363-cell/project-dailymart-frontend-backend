@@ -147,16 +147,22 @@
         </button>
 
         <RouterLink
-          to="/admin/login"
+          :to="customerAuth.isLoggedIn ? '/akun' : '/akun/login'"
           aria-label="Akun saya"
           class="flex items-center gap-2.5 rounded-full p-1 text-xs transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] md:pr-3"
         >
-          <span
-            class="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1ecd9] dark:bg-[#193D2A] text-[#123d28] dark:text-[#F0F7F1] sm:h-10 sm:w-10"
-          >
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f1ecd9] text-[#123d28] dark:bg-[#193D2A] dark:text-[#F0F7F1] sm:h-10 sm:w-10">
+            <img
+              v-if="customerAuth.isLoggedIn && customerAuth.user?.photo_url"
+              :src="customerAuth.user.photo_url"
+              :alt="`Foto profil ${customerAuth.user?.name || 'customer'}`"
+              class="h-full w-full object-cover"
+              @error="customerAuth.user.photo_url = null"
+            />
             <svg
-              class="h-5 w-5"
+              v-else
               viewBox="0 0 24 24"
+              class="h-5 w-5"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -168,9 +174,10 @@
             </svg>
           </span>
           <span class="hidden leading-4 text-[#5b6a5e] dark:text-[#A9C0AE] md:block">
-            Masuk / Daftar<br /><b class="text-[13px] text-[#123d28] dark:text-[#F0F7F1]"
-              >Akun Saya</b
-            >
+            {{ customerAuth.isLoggedIn ? 'Halo,' : 'Masuk / Daftar' }}<br />
+            <b class="text-[13px] text-[#123d28] dark:text-[#F0F7F1]">
+              {{ customerAuth.user?.name || 'Akun Saya' }}
+            </b>
           </span>
         </RouterLink>
 
@@ -398,6 +405,9 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { customerDark, toggleCustomerTheme } from "../../composables/useDailyMartTheme";
+import { useCustomerAuth } from "../../store/customerAuth";
+
+const customerAuth = useCustomerAuth();
 
 const props = defineProps({
   search: { type: String, default: "" },

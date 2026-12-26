@@ -232,7 +232,7 @@ class OrderController extends Controller
             ->where('customer_phone', trim($validated['customer_phone']))
             ->first();
 
-        if (! $order) {
+        if (! $order || $order->user_id !== $request->user()->id) {
             return response()->json([
                 'message' => 'Pesanan tidak ditemukan.',
             ], 404);
@@ -556,7 +556,7 @@ class OrderController extends Controller
             ]);
         }
 
-        $order = DB::transaction(function () use ($validated, $paymentDetails) {
+        $order = DB::transaction(function () use ($validated, $paymentDetails, $request) {
             $productIds = collect($validated['items'])
                 ->pluck('product_id')
                 ->all();
@@ -615,6 +615,7 @@ class OrderController extends Controller
             $shippingCost = 0;
 
             $order = Order::create([
+                'user_id' => $request->user()->id,
                 'order_number' => 'DM-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
                 'customer_name' => $validated['customer_name'],
                 'customer_phone' => $validated['customer_phone'],

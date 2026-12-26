@@ -81,4 +81,13 @@ class AdminReviewController extends Controller
             'top_products' => $topProducts,
         ]);
     }
+
+    public function destroy(Review $review): JsonResponse
+    {
+        $review->delete();
+
+        return response()->json([
+            'message' => 'Ulasan pelanggan berhasil dihapus.',
+        ]);
+    }
 }

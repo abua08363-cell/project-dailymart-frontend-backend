@@ -79,8 +79,23 @@
           <ul
             class="mt-4 grid gap-3 text-sm" style="color: var(--footer-muted)"
           >
-            <li v-for="item in services" :key="item">
-              <span class="footer-link cursor-default">{{ item }}</span>
+            <li v-for="item in services" :key="item.label">
+              <button
+                v-if="item.action === 'transactions'"
+                type="button"
+                class="footer-link text-left"
+                @click="$emit('open-transactions')"
+              >
+                {{ item.label }}
+              </button>
+
+              <RouterLink
+                v-else
+                :to="item.href"
+                class="footer-link"
+              >
+                {{ item.label }}
+              </RouterLink>
             </li>
           </ul>
         </div>
@@ -174,7 +189,7 @@ defineProps({
   categories: { type: Array, default: () => [] },
 });
 
-defineEmits(["select-category"]);
+defineEmits(["select-category", "open-transactions"]);
 
 const socials = [
   { icon: "f", label: "Facebook" },
@@ -192,11 +207,11 @@ const quickLinks = [
 ];
 
 const services = [
-  "Akun Saya",
-  "Lacak Pesanan",
-  "Pengembalian",
-  "Pengiriman",
-  "Kebijakan Privasi",
+  { label: "Lacak Pesanan", action: "transactions" },
+  { label: "Cara Pemesanan", href: "/bantuan/cara-pemesanan" },
+  { label: "Pengiriman", href: "/bantuan/pengiriman" },
+  { label: "Pengembalian", href: "/bantuan/pengembalian" },
+  { label: "Kebijakan Privasi", href: "/bantuan/kebijakan-privasi" },
 ];
 
 const showTop = ref(false);
@@ -220,6 +235,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+
+:global(html) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
 .footer-title {
   position: relative;
   padding-bottom: 0.6rem;
@@ -293,27 +314,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* CUSTOMER FOOTER ANIMATIONS */
-.customer-footer-grid > div {
-  animation: dm-footer-enter 0.7s cubic-bezier(.22, 1, .36, 1) both;
-}
-
-.customer-footer-grid > div:nth-child(2) {
-  animation-delay: .08s;
-}
-
-.customer-footer-grid > div:nth-child(3) {
-  animation-delay: .16s;
-}
-
-.customer-footer-grid > div:nth-child(4) {
-  animation-delay: .24s;
-}
-
-.customer-footer-grid > div:nth-child(5) {
-  animation-delay: .32s;
-}
-
+/* CUSTOMER FOOTER INTERACTIONS */
 .customer-footer-grid > div:nth-child(1) > div:first-child span {
   transition: transform .4s cubic-bezier(.22, 1, .36, 1);
 }
@@ -356,22 +357,14 @@ onBeforeUnmount(() => {
   box-shadow: 0 5px 12px rgba(0, 0, 0, .18);
 }
 
-@keyframes dm-footer-enter {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .customer-footer-grid > div {
-    animation: none !important;
+  :global(html) {
+    scroll-behavior: auto;
   }
 
+  .footer-link,
+  .pop-enter-active,
+  .pop-leave-active,
   .customer-footer-grid *,
   .pay {
     transition: none !important;

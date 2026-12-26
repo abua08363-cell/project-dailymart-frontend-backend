@@ -20,7 +20,11 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->validated('email'))->first();
 
-        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+        if (
+            ! $user ||
+            ! in_array($user->role, ['admin', 'owner'], true) ||
+            ! Hash::check($request->validated('password'), $user->password)
+        ) {
             throw ValidationException::withMessages([
                 'email' => [__('auth.failed')],
             ]);

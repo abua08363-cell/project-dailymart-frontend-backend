@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\EmployeeController;
@@ -17,6 +18,24 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1');
 
+// Autentikasi khusus customer.
+Route::prefix('customer')->group(function () {
+    Route::post('/register', [CustomerAuthController::class, 'register'])
+        ->middleware('throttle:5,1');
+
+    Route::post('/login', [CustomerAuthController::class, 'login'])
+        ->middleware('throttle:5,1');
+
+    Route::middleware(['auth:sanctum', 'customer'])->group(function () {
+
+        Route::post('/logout', [CustomerAuthController::class, 'logout']);
+        Route::get('/me', [CustomerAuthController::class, 'me']);
+        Route::post('/profile', [CustomerAuthController::class, 'updateProfile']);
+        Route::get('/orders', [CustomerAuthController::class, 'orders']);
+        Route::get('/orders/{order}', [CustomerAuthController::class, 'showOrder']);
+    });
+});
+
 // Endpoint publik pelanggan.
 Route::get('/payment-settings', [PaymentSettingController::class, 'show']);
 Route::get('/categories', [CategoryController::class, 'index']);
@@ -24,11 +43,14 @@ Route::get('/categories/{category}', [CategoryController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product}', [ProductController::class, 'show']);
 
-Route::post('/orders', [OrderController::class, 'store'])
-    ->middleware('throttle:5,1');
+Route::middleware(['auth:sanctum', 'customer'])->group(function () {
 
-Route::post('/orders/payment-proof', [OrderController::class, 'uploadPaymentProof'])
-    ->middleware('throttle:5,1');
+    Route::post('/orders', [OrderController::class, 'store'])
+        ->middleware('throttle:5,1');
+
+    Route::post('/orders/payment-proof', [OrderController::class, 'uploadPaymentProof'])
+        ->middleware('throttle:5,1');
+});
 
 Route::post('/orders/lookup', [OrderController::class, 'lookupCustomer'])
     ->middleware('throttle:5,1');
@@ -58,6 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/admin/dashboard', [OrderController::class, 'dashboardSummary']);
         Route::get('/admin/reviews', [AdminReviewController::class, 'index']);
+        Route::delete('/admin/reviews/{review}', [AdminReviewController::class, 'destroy']);
         Route::get('/admin/reports/sales', [OrderController::class, 'salesReport']);
 
         Route::put('/admin/payment-settings', [PaymentSettingController::class, 'update']);

@@ -7,3 +7,9 @@ export async function fetchAdminReviews(page = 1, search = "", rating = "") {
 
   return response.data;
 }
+
+
+export async function deleteAdminReview(reviewId) {
+  const response = await client.delete(`/admin/reviews/${reviewId}`);
+  return response.data;
+}

@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { useCustomerAuth } from "../../store/customerAuth";
 import { fetchProducts } from "../../api/products";
 import { customerDark } from "../../composables/useDailyMartTheme";
 import { fetchCategories } from "../../api/categories";
@@ -18,6 +20,9 @@ import ProductSection from "./landing/ProductSection.vue";
 import BenefitsSection from "./landing/BenefitsSection.vue";
 import TrustNewsletterSection from "./landing/TrustNewsletterSection.vue";
 import CustomerFooter from "../../layouts/customer/CustomerFooter.vue";
+
+const customerAuth = useCustomerAuth();
+const router = useRouter();
 
 /* STATE */
 const products = ref([]);
@@ -386,6 +391,29 @@ function removeFromCart(item) {
 async function openCheckout() {
   if (!cart.value.length) return;
 
+  if (!customerAuth.isLoggedIn) {
+    cartOpen.value = false;
+    router.push({
+      name: "customer.login",
+      query: { redirect: "/" },
+    });
+    return;
+  }
+
+  // Validasi token customer langsung ke backend.
+  try {
+    await customerAuth.fetchUser();
+  } catch {
+    customerAuth.clearSession();
+    cartOpen.value = false;
+
+    router.push({
+      name: "customer.login",
+      query: { redirect: "/" },
+    });
+    return;
+  }
+
   if (cartStockIssue.value) {
     notify("Maaf, ada produk yang stoknya tidak mencukupi.");
     return;
@@ -578,7 +606,17 @@ watch([cartOpen, checkoutOpen, transactionDetails], () => {
   document.body.style.overflow = locked ? "hidden" : "";
 });
 
-onMounted(() => {
+onMounted(async () => {
+  // Pulihkan data akun customer dari token yang tersimpan.
+  if (customerAuth.isLoggedIn && !customerAuth.user) {
+    try {
+      await customerAuth.fetchUser();
+    } catch (error) {
+      // Token tidak dihapus jika hanya terjadi gangguan jaringan.
+      console.warn("Gagal memuat data akun customer:", error);
+    }
+  }
+
   loadCategories();
   loadProducts();
   window.addEventListener("keydown", onKeydown);
@@ -662,6 +700,7 @@ onBeforeUnmount(() => {
     <CustomerFooter
       :categories="categories"
       @select-category="selectCategory"
+      @open-transactions="transactionSearchOpen = true"
     />
 
     <ToastNotification

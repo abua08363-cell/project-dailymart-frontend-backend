@@ -2,7 +2,7 @@
 import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "../../store/auth";
-import { adminDark } from "../../composables/useDailyMartTheme";
+import { adminDark, toggleAdminTheme } from "../../composables/useDailyMartTheme";
 
 const auth = useAuth();
 const route = useRoute();
@@ -58,6 +58,16 @@ async function submit() {
   <main
     :class="['relative flex min-h-screen items-center justify-center overflow-hidden p-4 sm:p-8 transition-colors duration-300', adminDark ? 'dark bg-[#06130D]' : 'bg-[#164b35]']"
   >
+    <button
+      type="button"
+      class="absolute right-5 top-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-lg backdrop-blur transition hover:bg-white/20"
+      :aria-label="adminDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'"
+      :title="adminDark ? 'Light Mode' : 'Dark Mode'"
+      @click="toggleAdminTheme"
+    >
+      <span class="text-xl">{{ adminDark ? '☀' : '☾' }}</span>
+    </button>
+
     <!-- BACKGROUND DECORATION -->
     <div
       class="drift-a pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full bg-emerald-300/10 blur-3xl"

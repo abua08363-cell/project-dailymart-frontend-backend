@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdminAccess;
+use App\Http\Middleware\EnsureCustomerAccess;
 use App\Http\Middleware\EnsureOwnerAccess;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureAdminAccess::class,
             'owner' => EnsureOwnerAccess::class,
+            'customer' => EnsureCustomerAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

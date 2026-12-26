@@ -1,7 +1,8 @@
 import client from "./client";
+import customerClient from "./customerClient";
 
 export async function createOrder(orderData) {
-  const response = await client.post("/orders", orderData);
+  const response = await customerClient.post("/orders", orderData);
   return response.data;
 }
 
@@ -31,7 +32,7 @@ export async function lookupCustomerOrder(credentials) {
 }
 
 export async function uploadCustomerPaymentProof(formData) {
-  const response = await client.post("/orders/payment-proof", formData);
+  const response = await customerClient.post("/orders/payment-proof", formData);
   return response.data;
 }
 
