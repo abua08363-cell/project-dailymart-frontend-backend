@@ -234,6 +234,7 @@ onMounted(() => loadProducts());
               <th class="px-5 py-4 text-left font-bold">Produk</th>
               <th class="px-5 py-4 text-left font-bold">Kode</th>
               <th class="px-5 py-4 text-right font-bold">Harga</th>
+              <th class="px-5 py-4 text-center font-bold">Stok</th>
               <th class="px-5 py-4 text-left font-bold">Kedaluwarsa</th>
               <th class="px-5 py-4 text-left font-bold">Supplier</th>
               <th class="px-5 py-4 text-center font-bold">Aksi</th>
@@ -244,7 +245,7 @@ onMounted(() => loadProducts());
             <!-- LOADING -->
             <template v-if="isLoading">
               <tr v-for="n in 5" :key="n">
-                <td v-for="cell in 6" :key="cell" class="px-5 py-5">
+                <td v-for="cell in 7" :key="cell" class="px-5 py-5">
                   <div
                     class="h-4 animate-pulse rounded-lg bg-slate-100 dark:bg-[#153322]/70"
                     :class="cell === 1 ? 'w-36' : 'w-20'"
@@ -255,7 +256,7 @@ onMounted(() => loadProducts());
 
             <!-- EMPTY -->
             <tr v-else-if="products.length === 0">
-              <td colspan="6" class="px-5 py-16 text-center">
+              <td colspan="7" class="px-5 py-16 text-center">
                 <div
                   class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300"
                 >
@@ -341,6 +342,32 @@ onMounted(() => loadProducts());
                   class="whitespace-nowrap px-5 py-3.5 text-right font-bold tabular-nums text-slate-800 dark:text-[#F0F7F1]"
                 >
                   {{ priceFormatter.format(product.price) }}
+                </td>
+
+                <td class="whitespace-nowrap px-5 py-3.5 text-center">
+                  <div class="flex flex-col items-center gap-1.5">
+                    <span class="font-bold tabular-nums text-slate-800 dark:text-white">
+                      {{ product.stock ?? 0 }}
+                    </span>
+                    <span
+                      v-if="Number(product.stock ?? 0) === 0"
+                      class="rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-bold text-red-700 dark:bg-red-500/10 dark:text-red-300"
+                    >
+                      Habis
+                    </span>
+                    <span
+                      v-else-if="Number(product.stock) < Number(product.minimum_stock ?? 5)"
+                      class="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
+                    >
+                      Menipis
+                    </span>
+                    <span
+                      v-else
+                      class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+                    >
+                      Aman
+                    </span>
+                  </div>
                 </td>
 
                 <td class="whitespace-nowrap px-5 py-3.5">

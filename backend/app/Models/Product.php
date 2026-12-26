@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'code',
@@ -16,11 +17,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'supplier_name',
     'image_path',
     'category_id',
+    'stock',
+    'minimum_stock',
 ])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
 
     public function category(): BelongsTo
     {

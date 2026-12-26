@@ -14,6 +14,8 @@ const notificationOpen = ref(false);
 
 const {
   unreadCount,
+  lowStockCount,
+  lowStockProducts,
   notifications,
   markAsRead,
   markAllAsRead,
@@ -170,10 +172,10 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
           </svg>
 
           <span
-            v-if="unreadCount > 0"
+            v-if="unreadCount + lowStockCount > 0"
             class="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[9px] font-bold text-white dark:border-[#091A10]"
           >
-            {{ unreadCount > 99 ? "99+" : unreadCount }}
+            {{ unreadCount + lowStockCount > 99 ? "99+" : unreadCount + lowStockCount }}
           </span>
         </button>
 
@@ -197,7 +199,43 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
             </button>
           </div>
 
-          <div class="max-h-[360px] overflow-y-auto">
+          <div class="max-h-[420px] overflow-y-auto">
+            <div
+              v-if="lowStockCount > 0"
+              class="border-b border-amber-200 bg-amber-50/80 px-4 py-3 dark:border-amber-800/40 dark:bg-amber-400/[0.07]"
+            >
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-amber-800 dark:text-amber-300">
+                  Peringatan stok menipis
+                </p>
+                <span class="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-400/20 dark:text-amber-200">
+                  {{ lowStockCount }} produk
+                </span>
+              </div>
+
+              <RouterLink
+                to="/admin/products"
+                @click="notificationOpen = false"
+                v-for="product in lowStockProducts"
+                :key="product.id"
+                class="flex items-center justify-between gap-3 border-t border-amber-200/70 py-2 first:border-0 dark:border-amber-800/30"
+              >
+                <span class="min-w-0 truncate text-xs font-medium text-gray-800 dark:text-[#EAF5ED]">
+                  {{ product.name }}
+                </span>
+                <span class="shrink-0 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                  Stok {{ product.stock }} / Min. {{ product.minimum_stock }}
+                </span>
+              </RouterLink>
+
+              <p
+                v-if="lowStockCount > lowStockProducts.length"
+                class="mt-1 text-[10px] text-amber-700 dark:text-amber-300"
+              >
+                Dan {{ lowStockCount - lowStockProducts.length }} produk lainnya.
+              </p>
+            </div>
+
             <button
               v-for="notification in notifications"
               :key="notification.id"

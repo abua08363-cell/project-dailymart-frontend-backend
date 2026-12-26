@@ -198,6 +198,19 @@
             {{ product.name }}
           </h3>
 
+          <div
+            v-if="Number(product.reviews_count || 0) > 0"
+            class="mt-1.5 flex items-center gap-1.5 text-[11px]"
+          >
+            <span class="text-amber-400" aria-hidden="true">★</span>
+            <span class="font-bold text-[#52634f] dark:text-[#E7C66D]">
+              {{ Number(product.average_rating || 0).toFixed(1) }}
+            </span>
+            <span class="text-[#8a917f] dark:text-[#91AA98]">
+              ({{ product.reviews_count }} ulasan)
+            </span>
+          </div>
+
           <div class="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span
               class="text-lg font-extrabold tracking-tight text-[#123d28] dark:text-[#F0F7F1]"
@@ -211,7 +224,15 @@
             </span>
           </div>
 
+          <p
+            v-if="isOutOfStock(product)"
+            class="mt-4 rounded-xl bg-red-50 px-3 py-2.5 text-center text-xs font-semibold text-red-600 dark:bg-red-950/30 dark:text-red-300"
+          >
+            Maaf, stok belum tersedia.
+          </p>
+
           <button
+            v-else
             type="button"
             :class="[
               'mt-4 flex w-full items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-bold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8912f] focus-visible:ring-offset-2 active:scale-95 dark:focus-visible:ring-offset-[#06130D]',
@@ -299,7 +320,13 @@ function toggleWishlist(product) {
 /* feedback tombol tambah */
 const justAdded = ref({});
 const addTimers = [];
+
+function isOutOfStock(product) {
+  return Number(product?.stock ?? 0) <= 0;
+}
+
 function handleAdd(product) {
+  if (isOutOfStock(product)) return;
   emit("add-to-cart", product);
   justAdded.value = { ...justAdded.value, [product.id]: true };
   const timer = setTimeout(() => {

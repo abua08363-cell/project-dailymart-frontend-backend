@@ -22,6 +22,10 @@ const errorMessage = ref("");
 const uploadMessage = ref("");
 const paymentInfoError = ref("");
 const showReceipt = ref(false);
+const reviewedProductIds = ref([]);
+const reviewForms = ref({});
+const reviewSubmitting = ref({});
+const reviewMessages = ref({});
 
 /* ---------- state animasi ---------- */
 const visible = ref(false); // memicu animasi masuk / keluar modal
@@ -202,6 +206,7 @@ async function searchOrder() {
     });
 
     order.value = result.data;
+    reviewedProductIds.value = result.reviewed_product_ids ?? [];
 
     if (order.value.payment_method === "qris") {
       try {
@@ -217,6 +222,55 @@ async function searchOrder() {
       "Terjadi kesalahan. Silakan coba kembali.";
   } finally {
     loading.value = false;
+  }
+}
+
+function reviewForm(productId) {
+  if (!reviewForms.value[productId]) {
+    reviewForms.value[productId] = { rating: 5, comment: "" };
+  }
+
+  return reviewForms.value[productId];
+}
+
+async function submitReview(item) {
+  const productId = Number(item.product_id);
+  const form = reviewForm(productId);
+
+  reviewSubmitting.value = {
+    ...reviewSubmitting.value,
+    [productId]: true,
+  };
+  reviewMessages.value = {
+    ...reviewMessages.value,
+    [productId]: "",
+  };
+
+  try {
+    const response = await client.post("/reviews", {
+      order_number: order.value.order_number,
+      customer_phone: props.customerPhone,
+      product_id: productId,
+      rating: form.rating,
+      comment: form.comment.trim() || null,
+    });
+
+    reviewedProductIds.value = [...reviewedProductIds.value, productId];
+    reviewMessages.value = {
+      ...reviewMessages.value,
+      [productId]: response.data.message || "Ulasan berhasil dikirim.",
+    };
+  } catch (error) {
+    reviewMessages.value = {
+      ...reviewMessages.value,
+      [productId]:
+        error.response?.data?.message || "Ulasan gagal dikirim. Coba lagi.",
+    };
+  } finally {
+    reviewSubmitting.value = {
+      ...reviewSubmitting.value,
+      [productId]: false,
+    };
   }
 }
 
@@ -1068,10 +1122,11 @@ onBeforeUnmount(() => {
                 <div
                   v-for="(item, index) in order.items"
                   :key="item.id"
-                  class="item-row reveal-item flex items-center justify-between gap-3 border-b border-gray-100 py-4 last:border-b-0 hover:bg-[#1d5a2a]/5 dark:border-[#244632] dark:hover:bg-emerald-300/5"
+                  class="item-row reveal-item block border-b border-gray-100 py-4 last:border-b-0 hover:bg-[#1d5a2a]/5 dark:border-[#244632] dark:hover:bg-emerald-300/5"
                   :style="{ '--d': 0.55 + index * 0.07 + 's' }"
                 >
-                  <div class="flex min-w-0 items-center gap-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-3">
                     <span
                       class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-extrabold text-[#17613b] dark:bg-[#173A27] dark:text-emerald-300"
                       >{{ item.quantity }}×</span
@@ -1094,6 +1149,61 @@ onBeforeUnmount(() => {
                   >
                     {{ formatPrice(item.subtotal) }}
                   </p>
+                  </div>
+
+                  <div
+                    v-if="order.order_status === 'completed'"
+                    class="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 dark:border-[#315840] dark:bg-[#10251A]"
+                  >
+                    <template v-if="reviewedProductIds.includes(Number(item.product_id))">
+                      <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                        ✓ Terima kasih, produk ini sudah kamu ulas.
+                      </p>
+                    </template>
+                    <template v-else>
+                      <p class="mb-2 text-xs font-bold text-[#315840] dark:text-[#D1E3D5]">
+                        Bagaimana produk ini?
+                      </p>
+                      <div class="mb-3 flex items-center gap-1" role="group" aria-label="Pilih rating">
+                        <button
+                          v-for="star in 5"
+                          :key="star"
+                          type="button"
+                          :aria-label="`Beri ${star} bintang`"
+                          :aria-pressed="reviewForm(item.product_id).rating === star"
+                          class="rounded-md px-1 text-2xl transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                          :class="star <= reviewForm(item.product_id).rating ? 'text-amber-400' : 'text-gray-300 dark:text-gray-600'"
+                          @click="reviewForm(item.product_id).rating = star"
+                        >
+                          ★
+                        </button>
+                      </div>
+                      <textarea
+                        v-model="reviewForm(item.product_id).comment"
+                        rows="2"
+                        maxlength="1000"
+                        placeholder="Tulis pengalamanmu tentang produk ini (opsional)"
+                        class="w-full resize-y rounded-xl border border-[#dce8d8] bg-white px-3 py-2 text-xs text-gray-700 outline-none transition focus:border-emerald-500 dark:border-[#315840] dark:bg-[#10251A] dark:text-[#F0F7F1]"
+                      ></textarea>
+                      <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <p
+                          v-if="reviewMessages[item.product_id]"
+                          class="text-xs text-emerald-700 dark:text-emerald-300"
+                          role="status"
+                        >
+                          {{ reviewMessages[item.product_id] }}
+                        </p>
+                        <button
+                          type="button"
+                          :disabled="reviewSubmitting[item.product_id]"
+                          class="rounded-full bg-[#123d28] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1f6b44] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E7C66D] dark:text-[#123d28]"
+                          @click="submitReview(item)"
+                        >
+                          {{ reviewSubmitting[item.product_id] ? "Mengirim..." : "Kirim ulasan" }}
+                        </button>
+                      </div>
+                    </template>
+                  </div>
                 </div>
               </div>
 

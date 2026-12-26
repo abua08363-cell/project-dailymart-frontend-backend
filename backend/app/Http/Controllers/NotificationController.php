@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,14 @@ class NotificationController extends Controller
                         ->orWhere('payment_status', 'pending_verification');
                 })
                 ->count(),
+            'low_stock_count' => Product::query()
+                ->whereColumn('stock', '<', 'minimum_stock')
+                ->count(),
+            'low_stock_products' => Product::query()
+                ->whereColumn('stock', '<', 'minimum_stock')
+                ->orderBy('stock')
+                ->limit(5)
+                ->get(['id', 'name', 'stock', 'minimum_stock']),
             'notifications' => $user->unreadNotifications()
                 ->latest()
                 ->limit(10)

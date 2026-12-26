@@ -11,6 +11,8 @@ test('pelanggan dapat membuat pesanan dengan harga dari database', function () {
         'code' => 'BRG001',
         'name' => 'Beras Premium',
         'price' => 15000,
+        'stock' => 10,
+        'minimum_stock' => 5,
         'expired_date' => null,
         'supplier_name' => 'Supplier Daily Mart',
     ]);
@@ -53,6 +55,9 @@ test('pelanggan dapat membuat pesanan dengan harga dari database', function () {
     ]);
 
     expect(Order::count())->toBe(1);
+    expect((int) $product->fresh()->stock)->toBe(8);
+
+    expect(Order::first()->inventory_deducted_at)->not->toBeNull();
 });
 
 test('checkout menolak jumlah produk yang tidak valid', function () {
@@ -60,6 +65,8 @@ test('checkout menolak jumlah produk yang tidak valid', function () {
         'code' => 'BRG002',
         'name' => 'Minyak Goreng',
         'price' => 18000,
+        'stock' => 10,
+        'minimum_stock' => 5,
         'expired_date' => null,
         'supplier_name' => 'Supplier Daily Mart',
     ]);
@@ -78,5 +85,37 @@ test('checkout menolak jumlah produk yang tidak valid', function () {
 
     $response->assertUnprocessable();
 
+    expect(Order::count())->toBe(0);
+});
+
+
+test('checkout menolak pesanan melebihi stok yang tersedia', function () {
+    $product = Product::create([
+        'code' => 'BRG003',
+        'name' => 'Gula Pasir',
+        'price' => 17000,
+        'expired_date' => null,
+        'supplier_name' => 'Supplier Daily Mart',
+        'stock' => 1,
+        'minimum_stock' => 5,
+    ]);
+
+    $response = $this->postJson('/api/orders', [
+        'customer_name' => 'Budi',
+        'customer_phone' => '081234567890',
+        'shipping_address' => 'Jalan Merdeka No. 10',
+        'payment_method' => 'cod',
+        'items' => [
+            [
+                'product_id' => $product->id,
+                'quantity' => 2,
+            ],
+        ],
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors('items');
+
+    expect((int) $product->fresh()->stock)->toBe(1);
     expect(Order::count())->toBe(0);
 });

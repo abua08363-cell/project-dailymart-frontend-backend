@@ -40,7 +40,7 @@
     <!-- MAIN ROW -->
     <div
       :class="[
-        'mx-auto flex max-w-[1400px] items-center gap-3 px-4 transition-all duration-500 ease-out sm:gap-4 lg:gap-8 lg:px-8',
+        'mx-auto flex max-w-[1400px] items-center gap-2 px-3 transition-all duration-500 ease-out sm:gap-4 sm:px-4 lg:gap-8 lg:px-8',
         scrolled ? 'py-2' : 'py-3 lg:py-4',
       ]"
     >
@@ -51,14 +51,14 @@
           alt="DailyMart"
           :class="[
             'w-auto rounded-full object-cover transition-all duration-500 ease-out group-hover:scale-105',
-            scrolled ? 'h-10 sm:h-11' : 'h-12 sm:h-14',
+            scrolled ? 'h-9 sm:h-10' : 'h-10 sm:h-12',
           ]"
         />
-        <span class="flex flex-col leading-none">
-          <span class="text-[25px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white">
+        <span class="hidden min-[360px]:flex flex-col leading-none">
+          <span class="text-[21px] font-black tracking-[-0.8px] text-[#123d28] dark:text-white sm:text-[25px]">
             Daily<span class="text-[#c49a45]">Mart</span>
           </span>
-          <span class="mt-1.5 text-[9px] font-bold uppercase tracking-[3px] text-[#789080] dark:text-emerald-300">
+          <span class="mt-1 text-[8px] font-bold uppercase tracking-[2px] text-[#789080] dark:text-emerald-300 sm:mt-1.5 sm:text-[9px] sm:tracking-[3px]">
             Fresh Everyday
           </span>
         </span>
@@ -116,10 +116,10 @@
       </div>
 
       <!-- ACCOUNT / CART -->
-      <div class="ml-auto flex items-center gap-1 sm:gap-2 lg:gap-4">
+      <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 lg:gap-4">
         <button
           type="button"
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e4dcc3] dark:border-[#315840] bg-white dark:bg-[#10251A] text-[#123d28] dark:text-[#F0F7F1] transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A]"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4dcc3] dark:border-[#315840] bg-white dark:bg-[#10251A] text-[#123d28] dark:text-[#F0F7F1] transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] sm:h-10 sm:w-10"
           :aria-label="customerDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'"
           :title="customerDark ? 'Light Mode' : 'Dark Mode'"
           @click="toggleCustomerTheme"
@@ -133,13 +133,26 @@
           </svg>
         </button>
 
+        <button
+          type="button"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4dcc3] bg-white text-xs font-bold text-[#123d28] transition hover:border-[#c8b77f] hover:bg-[#f1ecd9] dark:border-[#315840] dark:bg-[#10251A] dark:text-white dark:hover:bg-[#193D2A] sm:h-10 sm:w-auto sm:px-3.5"
+          @click="$emit('open-transactions')"
+        >
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7h18v13H3z" />
+            <path d="M7 7V4h10v3M8 12h8M8 16h5" />
+          </svg>
+          <span class="hidden whitespace-nowrap sm:inline">Transaksi Saya</span>
+          <span class="hidden">Transaksi</span>
+        </button>
+
         <RouterLink
           to="/admin/login"
           aria-label="Akun saya"
           class="flex items-center gap-2.5 rounded-full p-1 text-xs transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] md:pr-3"
         >
           <span
-            class="flex h-10 w-10 items-center justify-center rounded-full bg-[#f1ecd9] dark:bg-[#193D2A] text-[#123d28] dark:text-[#F0F7F1]"
+            class="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1ecd9] dark:bg-[#193D2A] text-[#123d28] dark:text-[#F0F7F1] sm:h-10 sm:w-10"
           >
             <svg
               class="h-5 w-5"
@@ -168,7 +181,7 @@
           @click="$emit('open-cart')"
         >
           <span
-            class="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#123d28] text-white shadow-md"
+            class="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#123d28] text-white shadow-md sm:h-10 sm:w-10"
           >
             <svg
               class="h-5 w-5"
@@ -239,10 +252,13 @@
     </div>
 
     <!-- NAVIGATION -->
-    <nav class="relative border-t border-[#f0ead6] dark:border-[#244632]" aria-label="Navigasi utama">
+    <nav
+      class="relative hidden border-t border-[#f0ead6] dark:border-[#244632] md:block"
+      aria-label="Navigasi utama"
+    >
       <div
         ref="navEl"
-        class="no-scrollbar relative mx-auto flex max-w-[1400px] items-center gap-1 overflow-x-auto px-4 py-2 text-[13px] font-semibold lg:gap-2 lg:px-8"
+        class="no-scrollbar relative mx-auto flex w-full max-w-[1400px] flex-nowrap items-center gap-1 overflow-x-auto px-4 py-2 text-[13px] font-semibold lg:gap-2 lg:px-8"
       >
         <a
           v-for="link in navLinks"
@@ -252,22 +268,131 @@
           :data-active="activeHref === link.href"
           :aria-current="activeHref === link.href ? 'true' : undefined"
           :class="[
-            'whitespace-nowrap rounded-full px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bf63]',
+            'shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bf63]',
             activeHref === link.href
-              ? 'bg-[#123d28] text-[#fffdf7] shadow-sm shadow-[#123d28]/20'
+              ? 'bg-[#123d28] text-[#fffdf7]'
               : 'text-[#5b6a5e] dark:text-[#A9C0AE] hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] hover:text-[#123d28] dark:hover:text-[#F0F7F1]',
           ]"
         >
           {{ link.label }}
         </a>
       </div>
-      <!-- scroll hint (mobile) -->
-      <div
-        class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#fffdf7] dark:from-[#09180F] to-transparent md:hidden"
-      ></div>
     </nav>
-
   </header>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav
+    class="fixed inset-x-0 bottom-0 z-50 border-t border-[#e8e4d8] bg-[#fffdf8]/95 shadow-[0_-8px_24px_rgba(18,61,40,0.08)] backdrop-blur-xl dark:border-[#244632] dark:bg-[#09180F]/95 md:hidden"
+    aria-label="Navigasi utama"
+  >
+    <div
+      class="mx-auto grid max-w-md grid-cols-5 items-center gap-1 px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
+    >
+      <a
+        v-for="link in navLinks.slice(1, 3)"
+        :key="link.href"
+        :href="link.href"
+        :aria-current="activeHref === link.href ? 'page' : undefined"
+        :class="[
+          'flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[9px] font-medium leading-none transition-colors',
+          activeHref === link.href
+            ? 'text-[#123d28] dark:text-[#80D6A0]'
+            : 'text-[#7b877e] dark:text-[#91AA98]',
+        ]"
+        @click.prevent="scrollToSection(link.href)"
+      >
+        <svg
+          v-if="link.href === '#kategori'"
+          viewBox="0 0 24 24"
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="4" y="4" width="6" height="6" rx="1" />
+          <rect x="14" y="4" width="6" height="6" rx="1" />
+          <rect x="4" y="14" width="6" height="6" rx="1" />
+          <rect x="14" y="14" width="6" height="6" rx="1" />
+        </svg>
+        <svg
+          v-else
+          viewBox="0 0 24 24"
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m20 12-8 8-9-9V4h7l10 8Z" />
+          <circle cx="7.5" cy="7.5" r="1" />
+        </svg>
+        <span class="truncate">{{ link.label }}</span>
+      </a>
+
+      <a
+        href="#top"
+        aria-label="DailyMart - Beranda"
+        title="Beranda"
+        class="-mt-5 mx-auto flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[#fffdf8] bg-white shadow-[0_4px_14px_rgba(18,61,40,0.16)] ring-1 ring-[#e8e4d8] dark:border-[#09180F] dark:bg-[#10251A] dark:ring-[#315840]"
+        @click.prevent="scrollToSection('#top')"
+      >
+        <img
+          src="/images/favicon-dailymart.png"
+          alt=""
+          class="h-full w-full rounded-full object-cover"
+        />
+      </a>
+
+      <a
+        v-for="link in navLinks.slice(3)"
+        :key="link.href"
+        :href="link.href"
+        :aria-current="activeHref === link.href ? 'page' : undefined"
+        :class="[
+          'flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[9px] font-medium leading-none transition-colors',
+          activeHref === link.href
+            ? 'text-[#123d28] dark:text-[#80D6A0]'
+            : 'text-[#7b877e] dark:text-[#91AA98]',
+        ]"
+        @click.prevent="scrollToSection(link.href)"
+      >
+        <svg
+          v-if="link.href === '#produk'"
+          viewBox="0 0 24 24"
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 8h16l-1 12H5L4 8Z" />
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        </svg>
+        <svg
+          v-else
+          viewBox="0 0 24 24"
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-8h.01" />
+        </svg>
+        <span class="truncate">{{ link.label }}</span>
+      </a>
+    </div>
+  </nav>
 </template>
 
 <script setup>
@@ -288,6 +413,7 @@ defineEmits([
   "update:search",
   "update:selectedCategory",
   "open-cart",
+  "open-transactions",
   "scroll-products",
 ]);
 
@@ -344,12 +470,12 @@ function onScroll() {
   window.requestAnimationFrame(update);
 }
 
-// keep the active link visible in the horizontally scrollable mobile menu
+// Keep the active link visible in the desktop navigation.
 watch(activeHref, async () => {
   await nextTick();
   const box = navEl.value;
   const el = box?.querySelector('[data-active="true"]');
-  if (!box || !el) return;
+  if (!box || !el || box.clientWidth === 0) return;
   box.scrollTo({
     left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2,
     behavior: "smooth",

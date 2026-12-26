@@ -9,6 +9,7 @@ import ToastNotification from "./shared/ToastNotification.vue";
 import CartDrawer from "./cart/CartDrawer.vue";
 import CheckoutModal from "./checkout/CheckoutModal.vue";
 import CustomerTransactions from "./transactions/CustomerTransactions.vue";
+import CustomerTransactionSearch from "./transactions/CustomerTransactionSearch.vue";
 import CustomerNavbar from "../../layouts/customer/CustomerNavbar.vue";
 import HeroSection from "./landing/HeroSection.vue";
 import CategorySection from "./landing/CategorySection.vue";
@@ -30,6 +31,7 @@ const checkoutOpen = ref(false);
 const submittingOrder = ref(false);
 const checkoutError = ref("");
 const transactionDetails = ref(null);
+const transactionSearchOpen = ref(false);
 const toast = ref({ show: false, text: "" });
 let toastTimer = null;
 
@@ -125,6 +127,7 @@ function readCart() {
           item.thumbnail ||
           item.photo ||
           "",
+        stock: item.stock == null ? null : Number(item.stock),
       }));
   } catch {
     return [];
@@ -283,6 +286,15 @@ const cartTotal = computed(() =>
   cart.value.reduce((total, item) => total + item.price * item.quantity, 0),
 );
 
+const cartStockIssue = computed(() =>
+  cart.value.find(
+    (item) =>
+      item.stock == null ||
+      Number(item.stock) <= 0 ||
+      item.quantity > Number(item.stock),
+  ),
+);
+
 const activeCategory = computed(
   () => categories.value.find((c) => c.name === selectedCategory.value) || null,
 );
@@ -320,16 +332,29 @@ function quantityInCart(product) {
 }
 
 function addToCart(product) {
+  const stock = Number(product.stock ?? 0);
+
+  if (stock <= 0) {
+    notify("Maaf, stok produk belum tersedia.");
+    return;
+  }
+
   const existing = cart.value.find((item) => item.id === product.id);
 
   if (existing) {
-    existing.quantity = Math.min(99, existing.quantity + 1);
+    if (existing.quantity >= stock) {
+      notify("Jumlah pembelian sudah mencapai stok tersedia.");
+      return;
+    }
+    existing.stock = stock;
+    existing.quantity = Math.min(99, stock, existing.quantity + 1);
   } else {
     cart.value.push({
       id: product.id,
       name: String(product.name ?? "Produk"),
       price: Number(product.price) || 0,
       quantity: 1,
+      stock,
       image_url:
         product.image_url ||
         product.photo_url ||
@@ -344,7 +369,9 @@ function addToCart(product) {
 }
 
 function increaseQuantity(item) {
-  item.quantity = Math.min(99, item.quantity + 1);
+  const stock = Number(item.stock ?? 0);
+  if (stock <= 0 || item.quantity >= stock) return;
+  item.quantity = Math.min(99, stock, item.quantity + 1);
 }
 
 function decreaseQuantity(item) {
@@ -358,6 +385,11 @@ function removeFromCart(item) {
 
 async function openCheckout() {
   if (!cart.value.length) return;
+
+  if (cartStockIssue.value) {
+    notify("Maaf, ada produk yang stoknya tidak mencukupi.");
+    return;
+  }
 
   checkoutError.value = "";
   cartOpen.value = false;
@@ -374,6 +406,12 @@ async function submitCheckout() {
 
   if (cart.value.length === 0) {
     checkoutError.value = "Keranjang masih kosong.";
+    return;
+  }
+
+  if (cartStockIssue.value) {
+    checkoutError.value =
+      "Maaf, stok salah satu produk tidak tersedia atau tidak mencukupi. Silakan periksa keranjang.";
     return;
   }
 
@@ -504,6 +542,17 @@ async function loadProducts() {
     const list = response?.data;
 
     products.value = Array.isArray(list) ? list : [];
+
+    // Perbarui stok produk yang sudah tersimpan di keranjang.
+    cart.value = cart.value.map((item) => {
+      const latestProduct = products.value.find(
+        (product) => Number(product.id) === Number(item.id),
+      );
+
+      return latestProduct
+        ? { ...item, stock: Number(latestProduct.stock ?? 0) }
+        : item;
+    });
   } catch (error) {
     console.error("Gagal mengambil produk:", error);
     loadError.value = "Produk gagal dimuat. Periksa koneksi lalu coba lagi.";
@@ -519,11 +568,12 @@ function onKeydown(event) {
   if (checkoutOpen.value) checkoutOpen.value = false;
   else if (cartOpen.value) cartOpen.value = false;
   else if (transactionDetails.value) transactionDetails.value = null;
+  else if (transactionSearchOpen.value) transactionSearchOpen.value = false;
 }
 
 watch([cartOpen, checkoutOpen, transactionDetails], () => {
   const locked =
-    cartOpen.value || checkoutOpen.value || Boolean(transactionDetails.value);
+    cartOpen.value || checkoutOpen.value || Boolean(transactionDetails.value) || transactionSearchOpen.value;
 
   document.body.style.overflow = locked ? "hidden" : "";
 });
@@ -545,7 +595,7 @@ onBeforeUnmount(() => {
   <div
     id="top"
     :class="[
-      'min-h-screen overflow-x-clip font-sans antialiased',
+      'min-h-screen overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom))] font-sans antialiased md:pb-0',
       customerDark
         ? 'dark bg-[#06130D] text-gray-100'
         : 'bg-[#f7f8f5] text-[#25382d]',
@@ -562,6 +612,7 @@ onBeforeUnmount(() => {
       @update:search="search = $event"
       @update:selected-category="selectedCategory = $event"
       @open-cart="cartOpen = true"
+      @open-transactions="transactionSearchOpen = true"
       @scroll-products="scrollToId('produk')"
     />
 
@@ -646,6 +697,11 @@ onBeforeUnmount(() => {
       :payment-settings-error="paymentSettingsError"
       @close="checkoutOpen = false"
       @submit="submitCheckout"
+    />
+
+    <CustomerTransactionSearch
+      v-if="transactionSearchOpen"
+      @close="transactionSearchOpen = false"
     />
 
     <CustomerTransactions

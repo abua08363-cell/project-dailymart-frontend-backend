@@ -7,6 +7,8 @@ import {
 
 const unreadCount = ref(0);
 const orderActionCount = ref(0);
+const lowStockCount = ref(0);
+const lowStockProducts = ref([]);
 const notifications = ref([]);
 
 let timer = null;
@@ -23,6 +25,8 @@ async function refreshNotifications() {
 
     unreadCount.value = data.unread_count ?? 0;
     orderActionCount.value = data.order_action_count ?? 0;
+    lowStockCount.value = data.low_stock_count ?? 0;
+    lowStockProducts.value = data.low_stock_products ?? [];
     notifications.value = data.notifications ?? [];
   } catch (error) {
     console.error("Gagal mengambil notifikasi admin:", error);
@@ -74,6 +78,8 @@ export function useAdminNotifications() {
   return {
     unreadCount,
     orderActionCount,
+    lowStockCount,
+    lowStockProducts,
     notifications,
     refreshNotifications,
     markAsRead,

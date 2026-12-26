@@ -33,6 +33,7 @@ const menus = [
   { label: "Produk", path: "/admin/products", icon: "▤" },
   { label: "Kategori", path: "/admin/categories", icon: "◇" },
   { label: "Pesanan", path: "/admin/orders", icon: "🛒" },
+  { label: "Ulasan Customer", path: "/admin/reviews", icon: "★" },
   { label: "Data Karyawan", path: "/admin/employees", icon: "♧" },
   { label: "Pelanggan", path: "/admin/customers", icon: "♙" },
   { label: "Laporan", path: "/admin/reports/sales", icon: "▥" },

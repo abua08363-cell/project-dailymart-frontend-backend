@@ -23,6 +23,7 @@ class Order extends Model
         'payment_proof_path',
         'order_status',
         'payment_status',
+        'inventory_deducted_at',
     ];
 
     protected function casts(): array
@@ -32,6 +33,7 @@ class Order extends Model
             'shipping_cost' => 'decimal:2',
             'total' => 'decimal:2',
             'archived_at' => 'datetime',
+            'inventory_deducted_at' => 'datetime',
         ];
     }
 

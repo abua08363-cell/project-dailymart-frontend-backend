@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuth } from "../store/auth";
 
 import LandingPage from "../views/customer/LandingPage.vue";
-import CustomerTransactions from "../views/customer/transactions/CustomerTransactions.vue";
+import CustomerTransactionsPage from "../views/customer/transactions/CustomerTransactionsPage.vue";
 import Login from "../views/admin/Login.vue";
 import DashboardView from "../views/admin/dashboard/DashboardView.vue";
 import OrdersList from "../views/admin/orders/orderslist.vue";
@@ -20,6 +20,7 @@ import ProfileView from "../views/admin/profile/ProfileView.vue";
 import SalesReportView from "../views/admin/reports/SalesReportView.vue";
 import AdminUsersListView from "../views/admin/users/AdminUsersListView.vue";
 import AdminUserFormView from "../views/admin/users/AdminUserFormView.vue";
+import ReviewsListView from "../views/admin/reviews/ReviewsListView.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -32,7 +33,7 @@ const router = createRouter({
     {
       path: "/transaksi",
       name: "customer.transactions",
-      component: CustomerTransactions,
+      component: CustomerTransactionsPage,
     },
     {
       path: "/admin/login",
@@ -68,6 +69,12 @@ const router = createRouter({
       path: "/admin/orders",
       name: "orders.index",
       component: OrdersList,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/reviews",
+      name: "admin.reviews",
+      component: ReviewsListView,
       meta: { requiresAuth: true },
     },
     {

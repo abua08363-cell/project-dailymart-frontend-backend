@@ -17,6 +17,8 @@ class ProductController extends Controller
     {
         $products = Product::query()
             ->with('category')
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->latest()
             ->paginate(15);
 
@@ -42,12 +44,16 @@ class ProductController extends Controller
 
         $product = Product::create($validated);
 
-        return new ProductResource($product->load('category'));
+        return new ProductResource($product->load('category')->loadAvg('reviews', 'rating')->loadCount('reviews'));
     }
 
     public function show(Product $product): ProductResource
     {
-        return new ProductResource($product->load('category'));
+        return new ProductResource(
+            $product->load('category')
+                ->loadAvg('reviews', 'rating')
+                ->loadCount('reviews')
+        );
     }
 
     public function update(

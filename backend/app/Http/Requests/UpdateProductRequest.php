@@ -28,6 +28,8 @@ class UpdateProductRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'price' => ['sometimes', 'required', 'numeric', 'min:200', 'max:9999999999999.99'],
+            'stock' => ['sometimes', 'required', 'integer', 'min:0'],
+            'minimum_stock' => ['sometimes', 'required', 'integer', 'min:0'],
             'expired_date' => ['sometimes', 'nullable', 'date'],
             'supplier_name' => ['sometimes', 'required', 'string', 'max:255'],
             'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

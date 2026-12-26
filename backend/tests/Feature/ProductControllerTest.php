@@ -13,6 +13,8 @@ test('products can be created, listed, retrieved, updated, and deleted', functio
         'code' => 'SKU-001',
         'name' => 'Coffee',
         'price' => 12.50,
+        'stock' => 20,
+        'minimum_stock' => 5,
         'expired_date' => null,
         'supplier_name' => 'Acme Supplies',
     ]);
@@ -52,6 +54,8 @@ test('product codes must be unique', function () {
         'code' => 'SKU-001',
         'name' => 'Coffee',
         'price' => 12.50,
+        'stock' => 20,
+        'minimum_stock' => 5,
         'supplier_name' => 'Acme Supplies',
     ];
 

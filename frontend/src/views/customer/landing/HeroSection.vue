@@ -1,6 +1,6 @@
 <template>
   <section
-    class="relative isolate min-h-[620px] overflow-hidden bg-[#f5f6ee] dark:bg-[#06130D]"
+    class="relative isolate min-h-0 overflow-hidden bg-[#f5f6ee] dark:bg-[#06130D] sm:min-h-[620px]"
   >
     <!-- Soft background -->
     <div
@@ -9,7 +9,7 @@
 
     <!-- TEXT -->
     <div
-      class="relative z-20 flex min-h-[620px] flex-col justify-center px-5 pb-10 pt-12 sm:px-8 lg:w-[52%] lg:pb-0 lg:pt-0 lg:pl-[max(4rem,calc((100vw_-_80rem)/2_+_2.5rem))] lg:pr-8"
+      class="relative z-20 flex min-h-0 flex-col justify-start px-5 pb-8 pt-8 sm:min-h-[620px] sm:justify-center sm:px-8 sm:pb-10 sm:pt-12 lg:w-[52%] lg:pb-0 lg:pt-0 lg:pl-[max(4rem,calc((100vw_-_80rem)/2_+_2.5rem))] lg:pr-8"
     >
       <span
         class="rise text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#2f7a2f] dark:text-[#80D6A0]"

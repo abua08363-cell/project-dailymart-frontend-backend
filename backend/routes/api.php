@@ -9,6 +9,8 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentSettingController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +31,9 @@ Route::post('/orders/payment-proof', [OrderController::class, 'uploadPaymentProo
     ->middleware('throttle:5,1');
 
 Route::post('/orders/lookup', [OrderController::class, 'lookupCustomer'])
+    ->middleware('throttle:5,1');
+
+Route::post('/reviews', [ReviewController::class, 'store'])
     ->middleware('throttle:5,1');
 
 // Autentikasi akun.
@@ -52,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/admin/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 
         Route::get('/admin/dashboard', [OrderController::class, 'dashboardSummary']);
+        Route::get('/admin/reviews', [AdminReviewController::class, 'index']);
         Route::get('/admin/reports/sales', [OrderController::class, 'salesReport']);
 
         Route::put('/admin/payment-settings', [PaymentSettingController::class, 'update']);

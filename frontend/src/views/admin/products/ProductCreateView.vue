@@ -14,6 +14,8 @@ const form = reactive({
   code: "",
   name: "",
   price: "",
+  stock: "0",
+  minimum_stock: "5",
   expired_date: "",
   supplier_name: "",
 });
@@ -56,6 +58,22 @@ const fields = [
     placeholder: "0",
     required: true,
     prefix: "Rp",
+  },
+  {
+    key: "stock",
+    label: "Stok Tersedia",
+    type: "number",
+    placeholder: "0",
+    required: true,
+    hint: "Jumlah barang yang tersedia saat ini.",
+  },
+  {
+    key: "minimum_stock",
+    label: "Batas Minimum Stok",
+    type: "number",
+    placeholder: "5",
+    required: true,
+    hint: "Peringatan muncul saat stok sama dengan atau di bawah angka ini.",
   },
   {
     key: "expired_date",
@@ -221,7 +239,7 @@ async function submit() {
                 :placeholder="field.placeholder"
                 :required="field.required"
                 :min="field.type === 'number' ? 0 : undefined"
-                :step="field.type === 'number' ? '0.01' : undefined"
+                :step="field.type === 'number' ? (field.key === 'price' ? '0.01' : '1') : undefined"
                 :class="[
                   inputClass(errors[field.key]),
                   field.prefix ? 'pl-9' : '',

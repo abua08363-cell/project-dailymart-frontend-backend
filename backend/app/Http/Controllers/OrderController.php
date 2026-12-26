@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\PaymentSetting;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\User;
 use App\Notifications\OrderActivityNotification;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,9 @@ class OrderController extends Controller
             'message' => 'Ringkasan dashboard berhasil diambil.',
             'data' => [
                 'total_products' => Product::count(),
+                'low_stock_products' => Product::query()
+                    ->whereColumn('stock', '<', 'minimum_stock')
+                    ->count(),
                 'total_orders' => Order::count(),
                 'total_customers' => Order::query()
                     ->where('order_status', 'completed')
@@ -200,9 +204,16 @@ class OrderController extends Controller
             ], 404);
         }
 
+        $reviewedProductIds = Review::query()
+            ->where('order_id', $order->id)
+            ->pluck('product_id')
+            ->map(fn ($id) => (int) $id)
+            ->values();
+
         return response()->json([
             'message' => 'Transaksi berhasil ditemukan.',
             'data' => $order,
+            'reviewed_product_ids' => $reviewedProductIds,
         ]);
     }
 
@@ -371,11 +382,57 @@ class OrderController extends Controller
             }
         }
 
-        $order->update($validated);
+        $updatedOrder = DB::transaction(function () use ($order, $validated) {
+            $lockedOrder = Order::query()
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (
+                $lockedOrder->order_status === 'cancelled' &&
+                isset($validated['order_status']) &&
+                $validated['order_status'] !== 'cancelled'
+            ) {
+                throw ValidationException::withMessages([
+                    'order_status' => ['Pesanan yang sudah dibatalkan tidak dapat diaktifkan kembali.'],
+                ]);
+            }
+
+            if (
+                ($validated['order_status'] ?? null) === 'cancelled' &&
+                $lockedOrder->order_status !== 'cancelled' &&
+                $lockedOrder->inventory_deducted_at
+            ) {
+                $items = $lockedOrder->items()->get();
+                $productIds = $items->pluck('product_id')->filter()->unique()->values();
+
+                $products = Product::query()
+                    ->whereIn('id', $productIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($items as $item) {
+                    $product = $products->get($item->product_id);
+
+                    if ($product) {
+                        $product->increment('stock', $item->quantity);
+                    }
+                }
+
+                $lockedOrder->inventory_deducted_at = null;
+                $lockedOrder->save();
+            }
+
+            $lockedOrder->update($validated);
+
+            return $lockedOrder->fresh()->load('items');
+        });
 
         return response()->json([
             'message' => 'Status berhasil diperbarui.',
-            'data' => $order->fresh()->load('items'),
+            'data' => $updatedOrder,
         ]);
     }
 
@@ -387,7 +444,32 @@ class OrderController extends Controller
         $proofPath = $order->payment_proof_path;
 
         DB::transaction(function () use ($order) {
-            $order->delete();
+            $lockedOrder = Order::query()
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedOrder->inventory_deducted_at) {
+                $items = $lockedOrder->items()->get();
+                $productIds = $items->pluck('product_id')->filter()->unique()->values();
+
+                $products = Product::query()
+                    ->whereIn('id', $productIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($items as $item) {
+                    $product = $products->get($item->product_id);
+
+                    if ($product) {
+                        $product->increment('stock', $item->quantity);
+                    }
+                }
+            }
+
+            $lockedOrder->delete();
         });
 
         if (
@@ -506,6 +588,17 @@ class OrderController extends Controller
 
                 $price = (float) $product->price;
                 $quantity = (int) $item['quantity'];
+
+                if ($product->stock < $quantity) {
+                    throw ValidationException::withMessages([
+                        'items' => [
+                            "Stok {$product->name} tidak mencukupi. Stok tersedia: {$product->stock}.",
+                        ],
+                    ]);
+                }
+
+                $product->decrement('stock', $quantity);
+
                 $itemSubtotal = round($price * $quantity, 2);
 
                 $subtotal += $itemSubtotal;
@@ -536,6 +629,7 @@ class OrderController extends Controller
                 'payment_status' => $validated['payment_method'] === 'cod'
                     ? 'cod_due'
                     : 'unpaid',
+                'inventory_deducted_at' => now(),
             ]);
 
             $order->items()->createMany($orderItems);

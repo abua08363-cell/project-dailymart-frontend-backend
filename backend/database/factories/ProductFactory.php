@@ -21,6 +21,8 @@ class ProductFactory extends Factory
             'code' => fake()->unique()->bothify('PRD-####'),
             'name' => fake()->words(2, true),
             'price' => fake()->randomFloat(2, 1000, 500000),
+            'stock' => 10,
+            'minimum_stock' => 5,
             'expired_date' => fake()->dateTimeBetween('+1 month', '+2 years')->format('Y-m-d'),
             'supplier_name' => fake()->company(),
         ];

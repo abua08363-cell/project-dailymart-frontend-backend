@@ -94,6 +94,12 @@ const miniStats = computed(() => [
     icon: "users",
     link: "/admin/customers",
   },
+  {
+    label: "Stok Menipis",
+    value: numberFormatter.format(dashboard.value?.low_stock_products ?? 0),
+    icon: "box",
+    link: "/admin/products",
+  },
 ]);
 
 const quickLinks = [
@@ -507,7 +513,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
           </RouterLink>
         </div>
 
-        <div class="mt-8 grid gap-3 sm:grid-cols-3">
+        <div class="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <RouterLink
             v-for="item in miniStats"
             :key="item.label"

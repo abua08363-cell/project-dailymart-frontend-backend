@@ -6,6 +6,7 @@ const props = defineProps({
   cart: { type: Array, required: true },
   cartCount: { type: Number, required: true },
   cartTotal: { type: Number, required: true },
+  hasStockIssue: { type: Boolean, default: false },
   productEmoji: { type: Function, required: true },
   formatPrice: { type: Function, required: true },
 });
@@ -257,6 +258,19 @@ const stepBtnClass =
                 {{ formatPrice(item.price) }}
               </p>
 
+              <p
+                v-if="Number(item.stock ?? 0) <= 0"
+                class="mt-1 text-[11px] font-semibold text-red-600 dark:text-red-300"
+              >
+                Maaf, stok belum tersedia.
+              </p>
+              <p
+                v-else-if="item.quantity > Number(item.stock)"
+                class="mt-1 text-[11px] font-semibold text-red-600 dark:text-red-300"
+              >
+                Stok tersisa {{ item.stock }}. Kurangi jumlah pembelian.
+              </p>
+
               <div class="mt-2 flex items-center gap-1.5">
                 <button
                   type="button"
@@ -275,6 +289,7 @@ const stepBtnClass =
                 <button
                   type="button"
                   :class="stepBtnClass"
+                  :disabled="Number(item.stock ?? 0) <= 0 || item.quantity >= Number(item.stock)"
                   aria-label="Tambah"
                   @click="$emit('increase', item)"
                 >
@@ -339,9 +354,17 @@ const stepBtnClass =
             </p>
           </div>
 
+          <p
+            v-if="hasStockIssue"
+            class="mt-3 text-center text-xs font-semibold text-red-600 dark:text-red-300"
+          >
+            Maaf, stok produk tidak tersedia atau jumlahnya melebihi stok.
+          </p>
+
           <button
             type="button"
-            class="shine-btn group mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#124a22] to-[#25803a] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1d5a2a]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.98] dark:from-emerald-700 dark:to-emerald-600"
+            :disabled="hasStockIssue"
+            class="shine-btn group mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#124a22] to-[#25803a] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1d5a2a]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0 dark:from-emerald-700 dark:to-emerald-600"
             @click="$emit('checkout')"
           >
             Checkout
