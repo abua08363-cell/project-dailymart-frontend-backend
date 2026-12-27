@@ -3,15 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class CustomerController extends Controller
 {
-    /**
-     * Menampilkan daftar pelanggan berdasarkan nomor HP dari pesanan.
-     */
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -63,9 +62,21 @@ class CustomerController extends Controller
             ->unique('customer_phone')
             ->keyBy('customer_phone');
 
-        $customers->getCollection()->transform(function ($customer) use ($latestAddresses) {
+        $customerAccounts = User::query()
+            ->where('role', 'customer')
+            ->whereIn('phone', $phones)
+            ->get(['phone', 'profile_photo_path'])
+            ->keyBy('phone');
+
+        $customers->getCollection()->transform(function ($customer) use ($latestAddresses, $customerAccounts) {
             $customer->shipping_address =
                 $latestAddresses->get($customer->customer_phone)?->shipping_address;
+
+            $account = $customerAccounts->get($customer->customer_phone);
+
+            $customer->photo_url = $account?->profile_photo_path
+                ? Storage::disk('public')->url($account->profile_photo_path)
+                : null;
 
             return $customer;
         });

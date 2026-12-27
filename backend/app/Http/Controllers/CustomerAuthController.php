@@ -19,12 +19,14 @@ class CustomerAuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'string', 'max:20', 'unique:users,phone'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'],
             'password' => $validated['password'],
             'role' => 'customer',
         ]);
@@ -149,6 +151,7 @@ class CustomerAuthController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:20', 'unique:users,phone,' . $user->id],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'current_password' => ['required_with:password', 'nullable', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
@@ -168,6 +171,7 @@ class CustomerAuthController extends Controller
         }
 
         $user->name = $validated['name'];
+        $user->phone = $validated['phone'];
 
         if ($request->hasFile('photo')) {
             $oldPhoto = $user->profile_photo_path;

@@ -2,9 +2,25 @@
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\Sanctum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $customer = User::create([
+        'name' => 'Pelanggan Test',
+        'email' => 'pelanggan-test@example.com',
+        'phone' => '081234567890',
+        'password' => Hash::make('password'),
+        'role' => 'customer',
+    ]);
+
+    Sanctum::actingAs($customer);
+});
+
 
 test('pelanggan dapat membuat pesanan dengan harga dari database', function () {
     $product = Product::create([
