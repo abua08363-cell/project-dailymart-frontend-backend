@@ -122,7 +122,7 @@ class CustomerAuthController extends Controller
     {
         $orderData = Order::query()
             ->where('user_id', $request->user()->id)
-            ->with('items')
+            ->with(['items', 'statusHistories'])
             ->find($order);
 
         if (! $orderData) {

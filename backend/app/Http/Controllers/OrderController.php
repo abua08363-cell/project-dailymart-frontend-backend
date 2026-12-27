@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderStatusHistory;
 use App\Models\PaymentSetting;
 use App\Models\Product;
 use App\Models\Review;
@@ -193,7 +194,7 @@ class OrderController extends Controller
             'customer_phone' => ['required', 'string', 'max:20'],
         ]);
 
-        $order = Order::with('items')
+        $order = Order::with(['items', 'statusHistories'])
             ->where('order_number', trim($validated['order_number']))
             ->where('customer_phone', trim($validated['customer_phone']))
             ->first();
@@ -382,7 +383,9 @@ class OrderController extends Controller
             }
         }
 
-        $updatedOrder = DB::transaction(function () use ($order, $validated) {
+        $changedBy = $request->user()->id;
+
+        $updatedOrder = DB::transaction(function () use ($order, $validated, $changedBy) {
             $lockedOrder = Order::query()
                 ->whereKey($order->id)
                 ->lockForUpdate()
@@ -425,9 +428,22 @@ class OrderController extends Controller
                 $lockedOrder->save();
             }
 
+            $previousStatus = $lockedOrder->order_status;
             $lockedOrder->update($validated);
 
-            return $lockedOrder->fresh()->load('items');
+            if (
+                array_key_exists('order_status', $validated) &&
+                $previousStatus !== $lockedOrder->order_status
+            ) {
+                OrderStatusHistory::create([
+                    'order_id' => $lockedOrder->id,
+                    'from_status' => $previousStatus,
+                    'to_status' => $lockedOrder->order_status,
+                    'changed_by' => $changedBy,
+                ]);
+            }
+
+            return $lockedOrder->fresh()->load(['items', 'statusHistories']);
         });
 
         return response()->json([
@@ -633,9 +649,16 @@ class OrderController extends Controller
                 'inventory_deducted_at' => now(),
             ]);
 
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'from_status' => null,
+                'to_status' => 'pending',
+                'changed_by' => $request->user()->id,
+            ]);
+
             $order->items()->createMany($orderItems);
 
-            return $order->load('items');
+            return $order->load(['items', 'statusHistories']);
         });
 
 
