@@ -12,9 +12,11 @@ const props = defineProps({
   submitting: Boolean,
   paymentSettings: { type: Object, default: null },
   paymentSettingsError: { type: String, default: "" },
+  customerAddresses: { type: Array, default: () => [] },
+  addressesLoading: Boolean,
 });
 
-const emit = defineEmits(["close", "submit"]);
+const emit = defineEmits(["close", "submit", "select-address"]);
 
 const bankAccounts = computed(() =>
   (props.paymentSettings?.bank_accounts || []).filter(
@@ -207,6 +209,27 @@ onBeforeUnmount(() => {
           class="scroll-soft flex-1 space-y-4 overflow-y-auto px-6 py-5"
           @submit.prevent="$emit('submit')"
         >
+          <section v-if="customerAddresses.length || addressesLoading" class="rounded-2xl border border-[#d9e3d3] bg-white p-4 dark:border-[#315840] dark:bg-[#10251A]">
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-[#183b2b] dark:text-white">Alamat Tersimpan</h3>
+                <p class="mt-1 text-[11px] text-gray-500 dark:text-[#91aa98]">Pilih alamat untuk mengisi data pengiriman.</p>
+              </div>
+              <span class="text-lg">📍</span>
+            </div>
+            <p v-if="addressesLoading" class="text-xs text-gray-500 dark:text-gray-400">Memuat alamat...</p>
+            <div v-else class="space-y-2">
+              <button v-for="item in customerAddresses" :key="item.id" type="button" class="w-full rounded-xl border p-3 text-left transition hover:border-[#1d5a2a] dark:hover:border-emerald-400" :class="form.customer_name === item.recipient_name && form.customer_phone === item.phone ? 'border-[#1d5a2a] bg-[#f1f8ec] dark:border-emerald-400 dark:bg-[#19452D]' : 'border-[#dfe8da] dark:border-[#315840] dark:bg-[#0B1B12]'" @click="emit('select-address', item)">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-[#183b2b] dark:text-white">{{ item.label }}</span>
+                  <span v-if="item.is_default" class="rounded-md bg-[#e3bf63]/25 px-2 py-1 text-[9px] font-black text-[#85651d] dark:text-[#f3d98d]">UTAMA</span>
+                </div>
+                <p class="mt-1 text-xs font-semibold text-gray-700 dark:text-[#d1e3d5]">{{ item.recipient_name }} · {{ item.phone }}</p>
+                <p class="mt-1 line-clamp-2 text-[11px] text-gray-500 dark:text-[#91aa98]">{{ item.address }}</p>
+              </button>
+            </div>
+          </section>
+
           <div class="field group" style="--d: 0.12s">
             <label for="co-name" :class="labelClass">Nama lengkap</label>
             <input

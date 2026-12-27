@@ -245,13 +245,19 @@ onMounted(() => loadCustomers());
             >
               <td class="px-5 py-3.5">
                 <div class="flex items-center gap-3">
+                  <img
+                    v-if="customer.photo_url"
+                    :src="customer.photo_url"
+                    :alt="'Foto ' + (customer.customer_name || 'pelanggan')"
+                    class="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-inset ring-emerald-100"
+                    @error="customer.photo_url = null"
+                  />
                   <div
+                    v-else
                     class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-100"
                     aria-hidden="true"
                   >
-                    {{
-                      customer.customer_name?.charAt(0)?.toUpperCase() || "P"
-                    }}
+                    {{ customer.customer_name?.charAt(0)?.toUpperCase() || "P" }}
                   </div>
 
                   <div class="min-w-0">

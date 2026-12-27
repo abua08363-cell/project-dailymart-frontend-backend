@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerAuthController;
+use App\Http\Controllers\CustomerAddressController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\EmployeeController;
@@ -33,6 +34,11 @@ Route::prefix('customer')->group(function () {
         Route::post('/profile', [CustomerAuthController::class, 'updateProfile']);
         Route::get('/orders', [CustomerAuthController::class, 'orders']);
         Route::get('/orders/{order}', [CustomerAuthController::class, 'showOrder']);
+        Route::get('/addresses', [CustomerAddressController::class, 'index']);
+        Route::post('/addresses', [CustomerAddressController::class, 'store']);
+        Route::put('/addresses/{id}', [CustomerAddressController::class, 'update']);
+        Route::patch('/addresses/{id}/default', [CustomerAddressController::class, 'makeDefault']);
+        Route::delete('/addresses/{id}', [CustomerAddressController::class, 'destroy']);
     });
 });
 

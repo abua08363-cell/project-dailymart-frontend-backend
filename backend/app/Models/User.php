@@ -17,6 +17,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    public function addresses()
+    {
+        return $this->hasMany(CustomerAddress::class);
+    }
+
     protected function casts(): array
     {
         return [

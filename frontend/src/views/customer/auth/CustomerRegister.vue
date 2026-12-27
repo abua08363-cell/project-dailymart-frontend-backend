@@ -13,6 +13,7 @@ const router = useRouter();
 const form = reactive({
   name: "",
   email: "",
+  phone: "",
   password: "",
   password_confirmation: "",
 });
@@ -42,6 +43,14 @@ const fields = [
     type: "email",
     auto: "email",
     hint: "nama@email.com",
+  },
+  {
+    key: "phone",
+    label: "Nomor HP",
+    type: "tel",
+    auto: "tel",
+    hint: "Contoh: 081234567890",
+    max: 20,
   },
   {
     key: "password",
@@ -156,7 +165,7 @@ async function submit() {
             :placeholder="f.hint"
             class="field"
             @blur="
-              (f.key === 'name' || f.key === 'email') &&
+              (f.key === 'name' || f.key === 'email' || f.key === 'phone') &&
               (form[f.key] = form[f.key].trim())
             "
           />

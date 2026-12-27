@@ -28,6 +28,25 @@ const currentPage = ref(1);
 const lastPage = ref(1);
 const selectedOrderId = ref(null);
 
+const addresses = ref([]);
+const addressesLoading = ref(false);
+const addressSaving = ref(false);
+const addressError = ref("");
+const addressMessage = ref("");
+const showAddressEditor = ref(false);
+const editingAddressId = ref(null);
+
+const addressForm = reactive({
+  label: "Rumah",
+  recipient_name: "",
+  phone: "",
+  address: "",
+  postal_code: "",
+  notes: "",
+  is_default: false,
+});
+
+
 const showProfileEditor = ref(false);
 const savingProfile = ref(false);
 const profileMessage = ref("");
@@ -38,6 +57,7 @@ const photoInput = ref(null);
 
 const profileForm = reactive({
   name: "",
+  phone: "",
   current_password: "",
   password: "",
   password_confirmation: "",
@@ -120,6 +140,125 @@ function statusClass(status) {
   return classes[status] || "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
 }
 
+async function loadAddresses() {
+  addressesLoading.value = true;
+  addressError.value = "";
+
+  try {
+    const response = await customerClient.get("/customer/addresses");
+    addresses.value = response.data.data || [];
+  } catch (error) {
+    if (error.response?.status === 401) {
+      auth.clearSession();
+      router.replace("/akun/login");
+      return;
+    }
+    addressError.value =
+      error.response?.data?.message || "Alamat gagal dimuat.";
+  } finally {
+    addressesLoading.value = false;
+  }
+}
+
+function resetAddressForm() {
+  Object.assign(addressForm, {
+    label: "Rumah",
+    recipient_name: user.value.name || "",
+    phone: user.value.phone || "",
+    address: "",
+    postal_code: "",
+    notes: "",
+    is_default: addresses.value.length === 0,
+  });
+}
+
+function openAddressCreate() {
+  editingAddressId.value = null;
+  addressError.value = "";
+  addressMessage.value = "";
+  resetAddressForm();
+  showAddressEditor.value = true;
+}
+
+function openAddressEdit(item) {
+  editingAddressId.value = item.id;
+  addressError.value = "";
+  addressMessage.value = "";
+  Object.assign(addressForm, {
+    label: item.label || "Rumah",
+    recipient_name: item.recipient_name || "",
+    phone: item.phone || "",
+    address: item.address || "",
+    postal_code: item.postal_code || "",
+    notes: item.notes || "",
+    is_default: Boolean(item.is_default),
+  });
+  showAddressEditor.value = true;
+}
+
+async function saveAddress() {
+  addressError.value = "";
+  addressMessage.value = "";
+
+  if (!addressForm.recipient_name.trim() || !addressForm.phone.trim() || !addressForm.address.trim()) {
+    addressError.value = "Nama penerima, nomor telepon, dan alamat wajib diisi.";
+    return;
+  }
+
+  addressSaving.value = true;
+  try {
+    const payload = {
+      ...addressForm,
+      recipient_name: addressForm.recipient_name.trim(),
+      phone: addressForm.phone.trim(),
+      address: addressForm.address.trim(),
+      postal_code: addressForm.postal_code.trim() || null,
+      notes: addressForm.notes.trim() || null,
+    };
+
+    if (editingAddressId.value) {
+      await customerClient.put(`/customer/addresses/${editingAddressId.value}`, payload);
+    } else {
+      await customerClient.post("/customer/addresses", payload);
+    }
+
+    showAddressEditor.value = false;
+    addressMessage.value = "Alamat berhasil disimpan.";
+    await loadAddresses();
+  } catch (error) {
+    const errors = error.response?.data?.errors || {};
+    addressError.value =
+      errors.recipient_name?.[0] ||
+      errors.phone?.[0] ||
+      errors.address?.[0] ||
+      errors.label?.[0] ||
+      error.response?.data?.message ||
+      "Alamat gagal disimpan.";
+  } finally {
+    addressSaving.value = false;
+  }
+}
+
+async function setDefaultAddress(item) {
+  try {
+    await customerClient.patch(`/customer/addresses/${item.id}/default`);
+    await loadAddresses();
+  } catch (error) {
+    addressError.value = error.response?.data?.message || "Alamat utama gagal diubah.";
+  }
+}
+
+async function deleteAddress(item) {
+  if (!window.confirm(`Hapus alamat "${item.label}"?`)) return;
+
+  try {
+    await customerClient.delete(`/customer/addresses/${item.id}`);
+    await loadAddresses();
+  } catch (error) {
+    addressError.value = error.response?.data?.message || "Alamat gagal dihapus.";
+  }
+}
+
 async function loadOrders(page = 1) {
   ordersLoading.value = true;
   errorMessage.value = "";
@@ -159,6 +298,7 @@ async function loadAccount() {
   try {
     await auth.fetchUser();
     profileForm.name = auth.user?.name || "";
+    profileForm.phone = auth.user?.phone || "";
     await loadOrders();
   } catch (error) {
     auth.clearSession();
@@ -170,6 +310,7 @@ async function loadAccount() {
 
 function openProfileEditor() {
   profileForm.name = user.value.name || "";
+  profileForm.phone = user.value.phone || "";
   profileForm.current_password = "";
   profileForm.password = "";
   profileForm.password_confirmation = "";
@@ -231,6 +372,7 @@ async function saveProfile() {
   try {
     const formData = new FormData();
     formData.append("name", profileForm.name.trim());
+    formData.append("phone", profileForm.phone.trim());
 
     if (profilePhoto.value) {
       formData.append("photo", profilePhoto.value);
@@ -272,6 +414,7 @@ async function saveProfile() {
     const errors = error.response?.data?.errors || {};
     profileError.value =
       errors.name?.[0] ||
+      errors.phone?.[0] ||
       errors.photo?.[0] ||
       errors.current_password?.[0] ||
       errors.password?.[0] ||
@@ -369,6 +512,8 @@ onBeforeUnmount(() => {
       </div>
 
       <template v-else>
+        <div class="account-layout">
+          <aside class="account-sidebar">
         <!-- PROFILE HERO -->
         <section
           class="profile-hero relative mb-9 min-h-[245px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#105437] via-[#176b43] to-[#24764c] p-7 text-white shadow-xl shadow-emerald-950/10 sm:p-10"
@@ -422,6 +567,56 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
+        <!-- ADDRESS BOOK -->
+        <section class="address-section mb-9 overflow-hidden rounded-[1.8rem] border border-[#dce8d8] bg-white shadow-sm dark:border-[#244632] dark:bg-[#10251a]">
+          <header class="address-header flex flex-wrap items-center justify-between gap-4 border-b border-[#e6eee3] px-6 py-6 dark:border-[#244632] sm:px-8">
+            <div>
+              <p class="text-xs font-black uppercase tracking-[.16em] text-[#a17d2d]">Pengiriman</p>
+              <h2 class="mt-1 text-xl font-black text-[#183b2b] dark:text-white">Alamat Saya</h2>
+              <p class="mt-1 text-xs text-gray-500 dark:text-[#91aa98]">Simpan alamat agar checkout lebih cepat.</p>
+            </div>
+            <button type="button" class="rounded-xl bg-[#123d28] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b5b3b]" @click="openAddressCreate">
+              + Tambah Alamat
+            </button>
+          </header>
+
+          <div class="address-body p-6 sm:p-8">
+            <p v-if="addressError" class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{{ addressError }}</p>
+            <p v-if="addressMessage" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">{{ addressMessage }}</p>
+
+            <div v-if="addressesLoading" class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">Memuat alamat...</div>
+            <div v-else-if="!addresses.length" class="rounded-2xl border border-dashed border-[#cbdcc8] px-5 py-10 text-center dark:border-[#315840]">
+              <div class="mb-3 text-3xl">📍</div>
+              <p class="font-bold text-[#183b2b] dark:text-white">Belum ada alamat tersimpan</p>
+              <p class="mt-1 text-sm text-gray-500 dark:text-[#91aa98]">Tambahkan alamat rumah atau alamat tujuan pengiriman.</p>
+            </div>
+
+            <div v-else class="grid gap-4 lg:grid-cols-2">
+              <article v-for="item in addresses" :key="item.id" class="rounded-2xl border p-5 transition" :class="item.is_default ? 'border-[#c5a34e] bg-[#fffaf0] dark:border-[#8b7135] dark:bg-[#302916]' : 'border-[#dce8d8] bg-[#fbfdf9] dark:border-[#315840] dark:bg-[#0b1b12]'">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="rounded-lg bg-[#eaf3e6] px-3 py-1 text-xs font-black text-[#24583a] dark:bg-[#173a27] dark:text-emerald-300">{{ item.label }}</span>
+                    <span v-if="item.is_default" class="rounded-lg bg-[#e3bf63]/25 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-[#85651d] dark:text-[#f3d98d]">Alamat utama</span>
+                  </div>
+                  <span class="text-lg">📍</span>
+                </div>
+                <h3 class="mt-4 font-extrabold text-[#183b2b] dark:text-white">{{ item.recipient_name }}</h3>
+                <p class="mt-1 text-sm text-gray-600 dark:text-[#b7cabb]">{{ item.phone }}</p>
+                <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600 dark:text-[#b7cabb]">{{ item.address }}</p>
+                <p v-if="item.postal_code" class="mt-1 text-xs text-gray-500 dark:text-[#91aa98]">Kode Pos: {{ item.postal_code }}</p>
+                <p v-if="item.notes" class="mt-2 text-xs text-gray-500 dark:text-[#91aa98]">Catatan: {{ item.notes }}</p>
+                <div class="mt-5 flex flex-wrap gap-2 border-t border-[#e5ece2] pt-4 dark:border-[#315840]">
+                  <button v-if="!item.is_default" type="button" class="rounded-lg border border-[#cbdcc8] px-3 py-2 text-xs font-bold text-[#24583a] hover:bg-[#edf6ed] dark:border-[#315840] dark:text-emerald-300 dark:hover:bg-[#173a27]" @click="setDefaultAddress(item)">Jadikan Utama</button>
+                  <button type="button" class="rounded-lg border border-[#cbdcc8] px-3 py-2 text-xs font-bold text-[#24583a] hover:bg-[#edf6ed] dark:border-[#315840] dark:text-emerald-300 dark:hover:bg-[#173a27]" @click="openAddressEdit(item)">Edit</button>
+                  <button type="button" class="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30" @click="deleteAddress(item)">Hapus</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+          </aside>
+
+          <div class="account-main">
         <!-- STATISTICS -->
         <section class="mb-9 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <article
@@ -568,8 +763,69 @@ onBeforeUnmount(() => {
             </div>
           </footer>
         </section>
+          </div>
+        </div>
       </template>
     </div>
+
+    <!-- ADDRESS EDITOR MODAL -->
+    <Transition name="modal">
+      <div v-if="showAddressEditor" class="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-[#06170e]/75 p-3 backdrop-blur-md sm:p-6" @click.self="showAddressEditor = false">
+        <section class="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-[#dce8d8] bg-[#fffdf7] shadow-2xl dark:border-[#315840] dark:bg-[#0d2116]">
+          <header class="flex items-center justify-between gap-4 bg-gradient-to-r from-[#123d28] to-[#247044] px-6 py-5 text-white">
+            <div>
+              <p class="text-[10px] font-black uppercase tracking-[.18em] text-[#f3d98d]">Buku alamat</p>
+              <h2 class="mt-1 text-xl font-black">{{ editingAddressId ? "Edit Alamat" : "Tambah Alamat" }}</h2>
+            </div>
+            <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-2xl" @click="showAddressEditor = false">×</button>
+          </header>
+
+          <form class="space-y-4 p-6" @submit.prevent="saveAddress">
+            <div>
+              <label class="mb-2 block text-xs font-bold text-[#34523d] dark:text-[#c5d9c8]">Label Alamat</label>
+              <select v-model="addressForm.label" class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3 text-sm text-[#183b2b] outline-none dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white">
+                <option>Rumah</option>
+                <option>Kantor</option>
+                <option>Lainnya</option>
+              </select>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="mb-2 block text-xs font-bold text-[#34523d] dark:text-[#c5d9c8]">Nama Penerima</label>
+                <input v-model="addressForm.recipient_name" maxlength="100" required class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3 text-sm text-[#183b2b] outline-none dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white" placeholder="Nama lengkap" />
+              </div>
+              <div>
+                <label class="mb-2 block text-xs font-bold text-[#34523d] dark:text-[#c5d9c8]">Nomor Telepon</label>
+                <input v-model="addressForm.phone" type="tel" maxlength="20" required class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3 text-sm text-[#183b2b] outline-none dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white" placeholder="08xxxxxxxxxx" />
+              </div>
+            </div>
+            <div>
+              <label class="mb-2 block text-xs font-bold text-[#34523d] dark:text-[#c5d9c8]">Alamat Lengkap</label>
+              <textarea v-model="addressForm.address" rows="3" maxlength="1000" required class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3 text-sm text-[#183b2b] outline-none dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota..."></textarea>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="mb-2 block text-xs font-bold text-[#34523d] dark:text-[#c5d9c8]">Kode Pos (Opsional)</label>
+                <input v-model="addressForm.postal_code" maxlength="10" class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3 text-sm text-[#183b2b] outline-none dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white" placeholder="Kode pos" />
+              </div>
+              <div>
+                <label class="mb-2 block text-xs font-bold text-[#34523d] dark:text-[#c5d9c8]">Catatan (Opsional)</label>
+                <input v-model="addressForm.notes" maxlength="500" class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3 text-sm text-[#183b2b] outline-none dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white" placeholder="Contoh: pagar warna hitam" />
+              </div>
+            </div>
+            <label class="flex items-center gap-3 rounded-xl border border-[#dce8d8] p-3 text-sm font-semibold text-[#34523d] dark:border-[#315840] dark:text-[#c5d9c8]">
+              <input v-model="addressForm.is_default" type="checkbox" class="h-4 w-4 accent-[#17613b]" />
+              Jadikan alamat utama
+            </label>
+            <p v-if="addressError" class="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{{ addressError }}</p>
+            <div class="flex flex-col-reverse gap-3 border-t border-[#e5ece2] pt-4 dark:border-[#315840] sm:flex-row sm:justify-end">
+              <button type="button" class="rounded-xl border border-[#d5e1d2] px-5 py-3 text-sm font-bold text-[#45604b] dark:border-[#315840] dark:text-[#c5d9c8]" :disabled="addressSaving" @click="showAddressEditor = false">Batal</button>
+              <button type="submit" class="rounded-xl bg-[#123d28] px-6 py-3 text-sm font-bold text-white hover:bg-[#1b5b3b] disabled:opacity-60" :disabled="addressSaving">{{ addressSaving ? "Menyimpan..." : "Simpan Alamat" }}</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </Transition>
 
     <!-- EDIT PROFILE MODAL -->
     <Transition name="modal">
@@ -695,6 +951,18 @@ onBeforeUnmount(() => {
                     maxlength="100"
                     required
                     placeholder="Masukkan nama lengkap"
+                    class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3.5 text-sm text-[#183b2b] outline-none transition placeholder:text-gray-400 focus:border-[#17613b] focus:ring-4 focus:ring-emerald-100 dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white dark:focus:ring-emerald-950"
+                  />
+                </div>
+
+                <div>
+                  <label class="mb-2 block text-xs font-extrabold text-[#34523d] dark:text-[#c5d9c8]">Nomor HP</label>
+                  <input
+                    v-model="profileForm.phone"
+                    type="tel"
+                    maxlength="20"
+                    required
+                    placeholder="Contoh: 081234567890"
                     class="w-full rounded-xl border border-[#d5e1d2] bg-white px-4 py-3.5 text-sm text-[#183b2b] outline-none transition placeholder:text-gray-400 focus:border-[#17613b] focus:ring-4 focus:ring-emerald-100 dark:border-[#315840] dark:bg-[#0b1b12] dark:text-white dark:focus:ring-emerald-950"
                   />
                 </div>
@@ -1285,20 +1553,265 @@ button:active {
 }
 @media (min-width: 1024px) {
   .account-shell {
-    row-gap: 24px !important;
-    column-gap: 32px !important;
-    align-content: start;
+    display: block;
+  }
+  .account-layout {
+    display: grid;
+    grid-template-columns: 318px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 24px;
+  }
+  .account-sidebar,
+  .account-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .profile-hero,
+  .account-sidebar > section,
+  .account-main > section {
+    margin-bottom: 0 !important;
   }
   .profile-hero {
-    min-height: 0 !important;
-    padding: 24px !important;
+    min-height: 390px !important;
+    padding: 28px !important;
   }
-  .account-shell > section:nth-of-type(2) {
-    gap: 16px !important;
+  .profile-hero > div.relative.flex {
+    height: 100%;
+    flex-direction: column;
+    align-items: flex-start;
   }
-  .order-history {
-    margin-top: 0 !important;
+  .profile-hero > div.relative.flex > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .profile-hero button {
+    width: 100%;
+  }
+  .address-section .address-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+  }
+  .address-section .address-header button {
+    width: 100%;
+    justify-content: center;
+  }
+  .address-section .address-body {
+    padding: 20px 22px 22px;
+  }
+  .address-section .address-body > div:not(.text-center) {
+    width: 100%;
+  }
+  .address-section article {
+    padding: 16px;
+  }
+  .account-main > section:first-child {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stat-card {
+    min-height: 128px;
   }
 }
+
+@media (min-width: 1280px) {
+  .account-layout {
+    grid-template-columns: 318px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .account-sidebar,
+  .account-main {
+    display: flex;
+    flex-direction: column;
+  }
+  .account-layout {
+    display: block;
+  }
+  .account-main {
+    margin-top: 24px;
+  }
+}
+
+
+/* DAILY MART CUSTOMER ACCOUNT - LAYOUT REWORK */
+.account-layout {
+  margin-top: 30px;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "profile"
+    "stats"
+    "orders"
+    "address";
+  gap: 22px;
+  align-items: start;
+}
+
+.account-sidebar,
+.account-main {
+  display: contents !important;
+}
+
+.profile-hero {
+  grid-area: profile;
+  min-height: 0 !important;
+  position: relative !important;
+  top: auto !important;
+  margin: 0 !important;
+  padding: 28px !important;
+}
+
+.profile-hero > div.relative.flex {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 24px !important;
+}
+
+.profile-hero > div.relative.flex > div:first-child {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 20px !important;
+  min-width: 0;
+}
+
+.profile-hero h2 {
+  overflow-wrap: anywhere;
+}
+
+.profile-hero button {
+  width: auto !important;
+}
+
+.account-main > section:first-child {
+  grid-area: stats;
+  margin: 0 !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.order-history {
+  grid-area: orders;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+.address-section {
+  grid-area: address;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+.address-section .address-header {
+  padding: 22px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.address-section .address-header button {
+  width: auto !important;
+}
+
+.address-section .address-body {
+  padding: 22px !important;
+}
+
+.address-section article {
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .account-main > section:first-child {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, .85fr);
+    grid-template-areas:
+      "profile profile"
+      "stats stats"
+      "orders address";
+    gap: 24px;
+  }
+
+  .profile-hero {
+    padding: 32px 38px !important;
+  }
+
+  .profile-hero > div.relative.flex > div:first-child {
+    gap: 26px !important;
+  }
+
+  .profile-hero h2 {
+    font-size: 2.25rem;
+  }
+
+  .address-section .address-header {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .address-section .address-header button {
+    width: 100% !important;
+  }
+
+  .address-section .address-body {
+    padding: 20px !important;
+  }
+
+  .address-section .address-body > div.grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .profile-hero {
+    padding: 22px !important;
+    border-radius: 24px !important;
+  }
+
+  .profile-hero > div.relative.flex,
+  .profile-hero > div.relative.flex > div:first-child {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .profile-hero button {
+    width: 100% !important;
+  }
+
+  .account-main > section:first-child {
+    gap: 12px;
+  }
+
+  .stat-card {
+    min-height: 112px;
+    padding: 17px !important;
+  }
+
+  .stat-card > p:last-child {
+    font-size: 1.5rem;
+  }
+
+  .address-section .address-header {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  .address-section .address-header button {
+    width: 100% !important;
+  }
+
+  .order-card:hover {
+    padding-left: 1.5rem;
+  }
+}
+
 </style>
 

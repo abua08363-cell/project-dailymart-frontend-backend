@@ -7,6 +7,7 @@ import { customerDark } from "../../composables/useDailyMartTheme";
 import { fetchCategories } from "../../api/categories";
 import { createOrder } from "../../api/orders";
 import client from "../../api/client";
+import customerClient from "../../api/customerClient";
 import ToastNotification from "./shared/ToastNotification.vue";
 import CartDrawer from "./cart/CartDrawer.vue";
 import CheckoutModal from "./checkout/CheckoutModal.vue";
@@ -50,6 +51,9 @@ const checkoutForm = ref({
   payment_method: "",
   payment_bank: "",
 });
+
+const customerAddresses = ref([]);
+const addressesLoading = ref(false);
 
 const paymentSettings = ref(null);
 const paymentSettingsError = ref("");
@@ -388,6 +392,29 @@ function removeFromCart(item) {
   cart.value = cart.value.filter((product) => product.id !== item.id);
 }
 
+async function loadCustomerAddresses() {
+  addressesLoading.value = true;
+
+  try {
+    const response = await customerClient.get("/customer/addresses");
+    customerAddresses.value = response.data.data || [];
+  } catch {
+    customerAddresses.value = [];
+  } finally {
+    addressesLoading.value = false;
+  }
+}
+
+function applyCustomerAddress(item) {
+  checkoutForm.value.customer_name = item.recipient_name || "";
+  checkoutForm.value.customer_phone = item.phone || "";
+  checkoutForm.value.shipping_address = [
+    item.address,
+    item.postal_code ? `Kode Pos: ${item.postal_code}` : "",
+  ].filter(Boolean).join("\n");
+  checkoutForm.value.notes = item.notes || "";
+}
+
 async function openCheckout() {
   if (!cart.value.length) return;
 
@@ -412,6 +439,18 @@ async function openCheckout() {
       query: { redirect: "/" },
     });
     return;
+  }
+
+  await loadCustomerAddresses();
+
+  const defaultAddress = customerAddresses.value.find((item) => item.is_default)
+    || customerAddresses.value[0];
+
+  if (defaultAddress) {
+    applyCustomerAddress(defaultAddress);
+  } else {
+    checkoutForm.value.customer_name = customerAuth.user?.name || "";
+    checkoutForm.value.customer_phone = customerAuth.user?.phone || "";
   }
 
   if (cartStockIssue.value) {
@@ -734,8 +773,11 @@ onBeforeUnmount(() => {
       :submitting="submittingOrder"
       :payment-settings="paymentSettings"
       :payment-settings-error="paymentSettingsError"
+      :customer-addresses="customerAddresses"
+      :addresses-loading="addressesLoading" 
       @close="checkoutOpen = false"
       @submit="submitCheckout"
+      @select-address="applyCustomerAddress"
     />
 
     <CustomerTransactionSearch
