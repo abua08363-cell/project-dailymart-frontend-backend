@@ -42,6 +42,7 @@ const toast = ref({ show: false, text: "" });
 let toastTimer = null;
 
 const brokenImages = ref({});
+const favoriteIds = ref([]);
 
 const checkoutForm = ref({
   customer_name: "",
@@ -274,6 +275,59 @@ const showImage = (product) =>
 function markBroken(product) {
   brokenImages.value = { ...brokenImages.value, [product.id]: true };
 }
+
+async function loadFavorites() {
+  if (!customerAuth.isLoggedIn) {
+    favoriteIds.value = [];
+    return;
+  }
+
+  try {
+    const response = await customerClient.get("/customer/wishlist");
+    const products = response.data?.data || [];
+    favoriteIds.value = products.map((product) => Number(product.id));
+  } catch (error) {
+    console.warn("Gagal memuat produk favorit:", error);
+  }
+}
+
+async function toggleFavorite(product) {
+  if (!customerAuth.isLoggedIn) {
+    router.push({
+      name: "customer.login",
+      query: { redirect: router.currentRoute.value.fullPath || "/" },
+    });
+    return;
+  }
+
+  const productId = Number(product.id);
+  const alreadyFavorite = favoriteIds.value.includes(productId);
+
+  try {
+    if (alreadyFavorite) {
+      await customerClient.delete(`/customer/wishlist/${productId}`);
+      favoriteIds.value = favoriteIds.value.filter((id) => id !== productId);
+      notify("Produk dihapus dari favorit.");
+    } else {
+      await customerClient.post(`/customer/wishlist/${productId}`);
+      favoriteIds.value = [...favoriteIds.value, productId];
+      notify("Produk ditambahkan ke favorit.");
+    }
+  } catch (error) {
+    notify(
+      error.response?.data?.message ||
+      "Wishlist gagal diperbarui. Silakan coba lagi."
+    );
+  }
+}
+
+watch(
+  () => customerAuth.token,
+  (token) => {
+    if (token) loadFavorites();
+    else favoriteIds.value = [];
+  }
+);
 
 function notify(text) {
   toast.value = { show: true, text };
@@ -658,6 +712,7 @@ onMounted(async () => {
 
   loadCategories();
   loadProducts();
+  await loadFavorites();
   window.addEventListener("keydown", onKeydown);
 });
 
@@ -689,7 +744,6 @@ onBeforeUnmount(() => {
       @update:search="search = $event"
       @update:selected-category="selectedCategory = $event"
       @open-cart="cartOpen = true"
-      @open-transactions="transactionSearchOpen = true"
       @scroll-products="scrollToId('produk')"
     />
 
@@ -721,6 +775,8 @@ onBeforeUnmount(() => {
         :product-emoji="productEmoji"
         :format-price="formatPrice"
         :original-price="originalPrice"
+        :favorite-ids="favoriteIds"
+        @toggle-favorite="toggleFavorite"
         @reset-filter="resetFilter"
         @reload-products="loadProducts"
         @add-to-cart="addToCart"

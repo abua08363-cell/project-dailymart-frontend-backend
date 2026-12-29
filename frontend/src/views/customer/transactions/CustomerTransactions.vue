@@ -694,6 +694,66 @@ onBeforeUnmount(() => {
                 </div>
               </div>
 
+              <!-- RIWAYAT PERUBAHAN STATUS -->
+              <div class="border-t border-gray-100 px-5 py-5 dark:border-[#244632] sm:px-8">
+                <div class="mb-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
+                    Order Tracking
+                  </p>
+                  <h3 class="mt-1 text-base font-extrabold text-[#0f3a24] dark:text-[#F0F7F1]">
+                    Riwayat Pesanan
+                  </h3>
+                  <p class="mt-1 text-xs text-gray-500 dark:text-[#91AA98]">
+                    Catatan setiap perubahan status pesanan Anda.
+                  </p>
+                </div>
+
+                <ol v-if="order.status_histories && order.status_histories.length" class="space-y-0">
+                  <li
+                    v-for="(history, index) in order.status_histories"
+                    :key="history.id || index"
+                    class="relative flex gap-3 pb-5 last:pb-0"
+                  >
+                    <span class="relative z-10 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-[#173A27] dark:text-emerald-300">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </span>
+
+                    <span
+                      v-if="index !== order.status_histories.length - 1"
+                      class="absolute bottom-0 left-4 top-8 w-px bg-emerald-200 dark:bg-[#315840]"
+                    ></span>
+
+                    <div class="min-w-0 flex-1 rounded-xl bg-[#f6faf3] px-3.5 py-3 dark:bg-[#10251A]">
+                      <p class="text-sm font-bold text-[#0f3a24] dark:text-[#F0F7F1]">
+                        {{ orderStatusLabels[history.to_status] || history.to_status }}
+                      </p>
+                      <p class="mt-1 text-xs leading-relaxed text-gray-500 dark:text-[#91AA98]">
+                        <template v-if="history.from_status">
+                          Status berubah dari {{ orderStatusLabels[history.from_status] || history.from_status }}
+                          menjadi {{ orderStatusLabels[history.to_status] || history.to_status }}.
+                        </template>
+                        <template v-else>Pesanan berhasil dibuat.</template>
+                      </p>
+                      <p class="mt-2 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
+                        {{ formatDate(history.created_at) }}
+                      </p>
+                    </div>
+                  </li>
+                </ol>
+
+                <div v-else class="rounded-xl border border-dashed border-[#d3e8d6] bg-[#f6faf3] px-4 py-5 text-center dark:border-[#315840] dark:bg-[#10251A]">
+                  <p class="text-sm font-semibold text-gray-600 dark:text-[#D1E3D5]">
+                    Riwayat status belum tersedia.
+                  </p>
+                  <p class="mt-1 text-xs text-gray-500 dark:text-[#91AA98]">
+                    Perubahan status berikutnya akan tercatat di sini.
+                  </p>
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5">
                 <div :class="tileClass">
                   <p

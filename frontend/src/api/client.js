@@ -3,7 +3,7 @@ import router from "../router";
 import { useAuth } from "../store/auth";
 
 const client = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
+  baseURL: `${import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`}/api`,
   headers: { Accept: "application/json" },
 });
 

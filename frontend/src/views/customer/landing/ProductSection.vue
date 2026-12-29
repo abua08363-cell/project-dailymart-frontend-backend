@@ -142,18 +142,18 @@
         <button
           type="button"
           :aria-label="
-            wishlist[product.id] ? 'Hapus dari favorit' : 'Simpan ke favorit'
+            isFavorite(product) ? 'Hapus dari favorit' : 'Simpan ke favorit'
           "
-          :aria-pressed="!!wishlist[product.id]"
+          :aria-pressed="isFavorite(product)"
           :class="[
             'absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-base shadow-sm backdrop-blur transition duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8912f] active:scale-90',
-            wishlist[product.id]
+            isFavorite(product)
               ? 'bg-[#fde8e8] text-red-500'
               : 'bg-white/90 text-[#8a917f] dark:bg-[#06130D]/80 dark:text-[#B7CDBC]',
           ]"
           @click="toggleWishlist(product)"
         >
-          <span aria-hidden="true">{{ wishlist[product.id] ? "♥" : "♡" }}</span>
+          <span aria-hidden="true">{{ isFavorite(product) ? "♥" : "♡" }}</span>
         </button>
 
         <!-- image -->
@@ -299,6 +299,7 @@ const props = defineProps({
   productEmoji: { type: Function, required: true },
   formatPrice: { type: Function, required: true },
   originalPrice: { type: Function, required: true },
+  favoriteIds: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits([
@@ -306,15 +307,16 @@ const emit = defineEmits([
   "reload-products",
   "add-to-cart",
   "mark-broken",
+  "toggle-favorite",
 ]);
 
-/* wishlist (lokal) */
-const wishlist = ref({});
+/* Wishlist tersimpan di database melalui LandingPage. */
+function isFavorite(product) {
+  return props.favoriteIds.includes(Number(product.id));
+}
+
 function toggleWishlist(product) {
-  wishlist.value = {
-    ...wishlist.value,
-    [product.id]: !wishlist.value[product.id],
-  };
+  emit("toggle-favorite", product);
 }
 
 /* feedback tombol tambah */

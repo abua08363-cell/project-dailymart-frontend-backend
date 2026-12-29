@@ -133,18 +133,16 @@
           </svg>
         </button>
 
-        <button
-          type="button"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4dcc3] bg-white text-xs font-bold text-[#123d28] transition hover:border-[#c8b77f] hover:bg-[#f1ecd9] dark:border-[#315840] dark:bg-[#10251A] dark:text-white dark:hover:bg-[#193D2A] sm:h-10 sm:w-auto sm:px-3.5"
-          @click="$emit('open-transactions')"
+        <RouterLink
+          to="/favorit"
+          aria-label="Favorit saya"
+          title="Favorit Saya"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4dcc3] bg-white text-[#b94b55] transition hover:bg-[#fde8e8] dark:border-[#315840] dark:bg-[#10251A] dark:text-[#ff9da5] dark:hover:bg-[#193D2A] sm:h-10 sm:w-10"
         >
-          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 7h18v13H3z" />
-            <path d="M7 7V4h10v3M8 12h8M8 16h5" />
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
           </svg>
-          <span class="hidden whitespace-nowrap sm:inline">Transaksi Saya</span>
-          <span class="hidden">Transaksi</span>
-        </button>
+        </RouterLink>
 
         <RouterLink
           :to="customerAuth.isLoggedIn ? '/akun' : '/akun/login'"
@@ -423,7 +421,6 @@ defineEmits([
   "update:search",
   "update:selectedCategory",
   "open-cart",
-  "open-transactions",
   "scroll-products",
 ]);
 

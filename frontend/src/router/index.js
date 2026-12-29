@@ -26,6 +26,7 @@ import ReviewsListView from "../views/admin/reviews/ReviewsListView.vue";
 import CustomerLogin from "../views/customer/auth/CustomerLogin.vue";
 import CustomerRegister from "../views/customer/auth/CustomerRegister.vue";
 import CustomerAccount from "../views/customer/auth/CustomerAccount.vue";
+import CustomerFavorites from "../views/customer/auth/CustomerFavorites.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -51,6 +52,12 @@ const router = createRouter({
       path: "/akun",
       name: "customer.account",
       component: CustomerAccount,
+      meta: { requiresCustomerAuth: true },
+    },
+    {
+      path: "/favorit",
+      name: "customer.favorites",
+      component: CustomerFavorites,
       meta: { requiresCustomerAuth: true },
     },
     {

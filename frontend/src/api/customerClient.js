@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const customerClient = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL ?? "http://localhost:8000"}/api`,
+  baseURL: `${import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000`}/api`,
   headers: { Accept: "application/json" },
 });
 

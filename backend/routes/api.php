@@ -12,6 +12,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentSettingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,12 @@ Route::prefix('customer')->group(function () {
 });
 
 // Endpoint publik pelanggan.
+Route::middleware(['auth:sanctum', 'customer'])->group(function () {
+    Route::get('/customer/wishlist', [WishlistController::class, 'index']);
+    Route::post('/customer/wishlist/{product}', [WishlistController::class, 'store']);
+    Route::delete('/customer/wishlist/{product}', [WishlistController::class, 'destroy']);
+});
+
 Route::get('/payment-settings', [PaymentSettingController::class, 'show']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category}', [CategoryController::class, 'show']);
