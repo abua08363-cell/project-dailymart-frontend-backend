@@ -6,6 +6,8 @@ import {
 } from "../api/notifications";
 
 const unreadCount = ref(0);
+const reviewUnreadCount = ref(0);
+const orderUnreadCount = ref(0);
 const orderActionCount = ref(0);
 const lowStockCount = ref(0);
 const lowStockProducts = ref([]);
@@ -24,6 +26,11 @@ async function refreshNotifications() {
     const data = await fetchAdminNotifications();
 
     unreadCount.value = data.unread_count ?? 0;
+    reviewUnreadCount.value = data.review_unread_count ?? 0;
+    orderUnreadCount.value = Math.max(
+      0,
+      unreadCount.value - reviewUnreadCount.value,
+    );
     orderActionCount.value = data.order_action_count ?? 0;
     lowStockCount.value = data.low_stock_count ?? 0;
     lowStockProducts.value = data.low_stock_products ?? [];
@@ -77,6 +84,8 @@ export function useAdminNotifications() {
 
   return {
     unreadCount,
+    reviewUnreadCount,
+    orderUnreadCount,
     orderActionCount,
     lowStockCount,
     lowStockProducts,

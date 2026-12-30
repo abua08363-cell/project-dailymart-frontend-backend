@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Review;
+use App\Models\User;
+use App\Notifications\ReviewReceivedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -61,6 +63,21 @@ class ReviewController extends Controller
             'rating' => $validated['rating'],
             'comment' => $validated['comment'] ?? null,
         ]);
+
+        $review->load('product:id,name');
+
+        User::query()
+            ->whereIn('role', ['admin', 'owner'])
+            ->each(function (User $user) use ($review, $order) {
+                $user->notify(new ReviewReceivedNotification(
+                    reviewId: (string) $review->id,
+                    orderId: (string) $order->id,
+                    orderNumber: $order->order_number,
+                    customerName: $order->customer_name,
+                    productName: $review->product?->name ?? 'Produk',
+                    rating: (int) $review->rating,
+                ));
+            });
 
         return response()->json([
             'message' => 'Terima kasih! Ulasan berhasil dikirim.',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Notifications\ReviewReceivedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,6 +16,9 @@ class NotificationController extends Controller
 
         return response()->json([
             'unread_count' => $user->unreadNotifications()->count(),
+            'review_unread_count' => $user->unreadNotifications()
+                ->where('type', ReviewReceivedNotification::class)
+                ->count(),
             'order_action_count' => Order::query()
                 ->whereNull('archived_at')
                 ->where(function ($query) {
@@ -30,7 +34,7 @@ class NotificationController extends Controller
                 ->orderBy('stock')
                 ->limit(5)
                 ->get(['id', 'name', 'stock', 'minimum_stock']),
-            'notifications' => $user->unreadNotifications()
+            'notifications' => $user->notifications()
                 ->latest()
                 ->limit(10)
                 ->get(),

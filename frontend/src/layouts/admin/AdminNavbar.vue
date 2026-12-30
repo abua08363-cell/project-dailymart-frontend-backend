@@ -28,6 +28,11 @@ async function openNotification(notification) {
     await markAsRead(notification.id);
   }
 
+  if (notification.data?.type === "review_received") {
+    router.push("/admin/reviews");
+    return;
+  }
+
   const orderId = notification.data?.order_id;
 
   if (orderId) {
@@ -240,11 +245,36 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
               v-for="notification in notifications"
               :key="notification.id"
               type="button"
-              class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 text-left transition hover:bg-emerald-50/70 dark:border-[#244632] dark:hover:bg-emerald-400/10"
+              class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 text-left transition dark:border-[#244632]"
+              :class="notification.data?.type === 'review_received'
+                ? 'bg-violet-50/80 hover:bg-violet-100 dark:bg-violet-400/10 dark:hover:bg-violet-400/20'
+                : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-400/10'"
               @click="openNotification(notification)"
             >
-              <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-[#8CE6AF]">
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <span
+                class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                :class="notification.data?.type === 'review_received'
+                  ? 'bg-violet-200 text-violet-800 dark:bg-violet-400/20 dark:text-violet-300'
+                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-[#8CE6AF]'"
+              >
+                <svg
+                  v-if="notification.data?.type === 'review_received'"
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4"
+                  fill="currentColor"
+                >
+                  <path d="m12 2 2.9 6.1 6.7 1-4.8 4.7 1.1 6.7-5.9-3.2-5.9 3.2 1.1-6.7-4.8-4.7 6.7-1L12 2Z" />
+                </svg>
+                <svg
+                  v-else
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <path d="M3 7h18l-2 11H5L3 7Z" />
                   <path d="M8 7a4 4 0 0 1 8 0" />
                 </svg>
@@ -262,14 +292,14 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                 </span>
 
                 <span class="mt-1 block text-[10px] text-gray-500 dark:text-[#86A391]">
-                  {{ notification.data?.order_number || "" }} · {{ notificationDate(notification.created_at) }}
+                  {{ notification.data?.product_name || notification.data?.order_number || "" }} · {{ notificationDate(notification.created_at) }}
                 </span>
               </span>
             </button>
 
             <div v-if="notifications.length === 0" class="px-4 py-10 text-center">
               <p class="text-sm font-semibold text-gray-600 dark:text-[#C6DCCB]">Belum ada notifikasi</p>
-              <p class="mt-1 text-xs text-gray-400 dark:text-[#86A391]">Aktivitas pesanan akan muncul di sini.</p>
+              <p class="mt-1 text-xs text-gray-400 dark:text-[#86A391]">Aktivitas pesanan dan ulasan akan muncul di sini.</p>
             </div>
           </div>
         </div>

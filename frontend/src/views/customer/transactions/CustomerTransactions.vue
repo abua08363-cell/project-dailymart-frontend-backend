@@ -15,6 +15,23 @@ const props = defineProps({
 
 const emit = defineEmits(["close"]);
 const order = ref(null);
+
+const mapQuery = computed(() => {
+  const address = order.value?.shipping_address?.trim();
+  return address ? `${address}, Indonesia` : "";
+});
+
+const mapEmbedUrl = computed(() =>
+  mapQuery.value
+    ? `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery.value)}&output=embed`
+    : ""
+);
+
+const mapOpenUrl = computed(() =>
+  mapQuery.value
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery.value)}`
+    : ""
+);
 const paymentSettings = ref(null);
 const selectedProof = ref(null);
 const proofInput = ref(null);
@@ -1153,6 +1170,42 @@ onBeforeUnmount(() => {
                     {{ order.shipping_address }}
                   </p>
                 </div>
+                <!-- MAPS LOKASI PENGIRIMAN -->
+                <div
+                  v-if="mapQuery"
+                  class="sm:col-span-2 overflow-hidden rounded-2xl border border-[#d3e8d6] bg-white dark:border-[#315840] dark:bg-[#10251A]"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4eadd] px-4 py-3 dark:border-[#244632]">
+                    <div>
+                      <p class="text-sm font-extrabold text-[#0f3a24] dark:text-[#F0F7F1]">
+                        Lokasi Pengiriman
+                      </p>
+                      <p class="mt-1 text-xs text-gray-500 dark:text-[#91AA98]">
+                        Peta alamat tujuan pesanan Anda
+                      </p>
+                    </div>
+
+                    <a
+                      :href="mapOpenUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-2 rounded-xl bg-[#123d28] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#17613b]"
+                    >
+                      <span>↗</span>
+                      Buka Google Maps
+                    </a>
+                  </div>
+
+                  <iframe
+                    :src="mapEmbedUrl"
+                    title="Peta lokasi pengiriman DailyMart"
+                    class="h-[260px] w-full border-0 sm:h-[320px]"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+
                 <div
                   v-if="order.notes"
                   class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 dark:border-amber-800/50 dark:bg-amber-950/35 sm:col-span-2"

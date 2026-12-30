@@ -12,7 +12,7 @@ import ToastNotification from "./shared/ToastNotification.vue";
 import CartDrawer from "./cart/CartDrawer.vue";
 import CheckoutModal from "./checkout/CheckoutModal.vue";
 import CustomerTransactions from "./transactions/CustomerTransactions.vue";
-import CustomerTransactionSearch from "./transactions/CustomerTransactionSearch.vue";
+import CustomerTrackingMap from "./tracking/CustomerTrackingMap.vue";
 import CustomerNavbar from "../../layouts/customer/CustomerNavbar.vue";
 import HeroSection from "./landing/HeroSection.vue";
 import CategorySection from "./landing/CategorySection.vue";
@@ -37,7 +37,24 @@ const checkoutOpen = ref(false);
 const submittingOrder = ref(false);
 const checkoutError = ref("");
 const transactionDetails = ref(null);
-const transactionSearchOpen = ref(false);
+const trackingOrder = ref(null);
+
+const trackingMapQuery = computed(() => {
+  const address = trackingOrder.value?.shipping_address?.trim();
+  return address ? `${address}, Indonesia` : "";
+});
+
+const trackingMapEmbedUrl = computed(() =>
+  trackingMapQuery.value
+    ? `https://maps.google.com/maps?q=${encodeURIComponent(trackingMapQuery.value)}&output=embed`
+    : ""
+);
+
+const trackingMapOpenUrl = computed(() =>
+  trackingMapQuery.value
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trackingMapQuery.value)}`
+    : ""
+);
 const toast = ref({ show: false, text: "" });
 let toastTimer = null;
 
@@ -682,6 +699,78 @@ async function loadProducts() {
   }
 }
 
+/* LACAK PESANAN: LANGSUNG BUKA PETA PESANAN AKTIF TERBARU */
+async function openOrderTracking() {
+  if (!customerAuth.isLoggedIn) {
+    router.push("/akun/login");
+    return;
+  }
+
+  try {
+    if (!customerAuth.user) {
+      await customerAuth.fetchUser();
+    }
+
+    const response = await customerClient.get("/customer/orders", {
+      params: { page: 1 },
+    });
+
+    const orders = response.data?.data || [];
+    const activeStatuses = ["pending", "processing", "shipped"];
+
+    const latestActiveOrder = orders
+      .filter((order) => activeStatuses.includes(order.order_status))
+      .sort(
+        (a, b) =>
+          new Date(b.created_at || 0).getTime() -
+          new Date(a.created_at || 0).getTime()
+      )[0];
+
+    if (!latestActiveOrder) {
+      toast.value = {
+        show: true,
+        text: "Belum ada pesanan aktif yang bisa dilacak.",
+      };
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.value = { show: false, text: "" };
+      }, 3500);
+      return;
+    }
+
+    if (!latestActiveOrder.shipping_address?.trim()) {
+      toast.value = {
+        show: true,
+        text: "Alamat pengiriman pesanan belum tersedia.",
+      };
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.value = { show: false, text: "" };
+      }, 3500);
+      return;
+    }
+
+    trackingOrder.value = latestActiveOrder;
+  } catch (error) {
+    if (error.response?.status === 401) {
+      customerAuth.clearSession();
+      router.push("/akun/login");
+      return;
+    }
+
+    toast.value = {
+      show: true,
+      text:
+        error.response?.data?.message ||
+        "Lokasi pesanan gagal dimuat. Silakan coba lagi.",
+    };
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.value = { show: false, text: "" };
+    }, 3500);
+  }
+}
+
 /* KEYBOARD DAN MODAL */
 function onKeydown(event) {
   if (event.key !== "Escape") return;
@@ -689,12 +778,15 @@ function onKeydown(event) {
   if (checkoutOpen.value) checkoutOpen.value = false;
   else if (cartOpen.value) cartOpen.value = false;
   else if (transactionDetails.value) transactionDetails.value = null;
-  else if (transactionSearchOpen.value) transactionSearchOpen.value = false;
+  else if (trackingOrder.value) trackingOrder.value = null;
 }
 
-watch([cartOpen, checkoutOpen, transactionDetails], () => {
+watch([cartOpen, checkoutOpen, transactionDetails, trackingOrder], () => {
   const locked =
-    cartOpen.value || checkoutOpen.value || Boolean(transactionDetails.value) || transactionSearchOpen.value;
+    cartOpen.value ||
+    checkoutOpen.value ||
+    Boolean(transactionDetails.value) ||
+    Boolean(trackingOrder.value);
 
   document.body.style.overflow = locked ? "hidden" : "";
 });
@@ -795,7 +887,7 @@ onBeforeUnmount(() => {
     <CustomerFooter
       :categories="categories"
       @select-category="selectCategory"
-      @open-transactions="transactionSearchOpen = true"
+      @open-transactions="openOrderTracking"
     />
 
     <ToastNotification
@@ -836,16 +928,76 @@ onBeforeUnmount(() => {
       @select-address="applyCustomerAddress"
     />
 
-    <CustomerTransactionSearch
-      v-if="transactionSearchOpen"
-      @close="transactionSearchOpen = false"
-    />
-
     <CustomerTransactions
       v-if="transactionDetails"
       :order-number="transactionDetails.orderNumber"
       :customer-phone="transactionDetails.customerPhone"
       @close="transactionDetails = null"
     />
+
+    <!-- MODAL PETA LOKASI PESANAN AKTIF -->
+    <div
+      v-if="trackingOrder"
+      class="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-6"
+      @click.self="trackingOrder = null"
+    >
+      <section
+        class="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#d8e7d8] bg-white shadow-2xl dark:border-[#315840] dark:bg-[#0B1B12]"
+      >
+        <header class="sticky top-0 z-[1200] flex items-center justify-between gap-4 border-b border-[#e4eadd] bg-white px-4 py-3 dark:border-[#244632] dark:bg-[#0B1B12] sm:px-5">
+          <div>
+            <h2 class="text-base font-black text-[#123d28] dark:text-[#F0F7F1]">
+              Lokasi Pengiriman
+            </h2>
+            <p class="mt-0.5 text-[11px] text-gray-500 dark:text-[#91AA98]">
+              Pesanan {{ trackingOrder.order_number }}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Tutup peta"
+            class="flex h-10 w-10 items-center justify-center rounded-full bg-[#edf6ed] text-lg font-bold text-[#174a34] transition hover:bg-[#dcebdc] dark:bg-[#173a27] dark:text-white"
+            @click="trackingOrder = null"
+          >
+            ×
+          </button>
+        </header>
+
+        <div class="p-3 sm:p-4">
+          <div class="mb-3 flex items-center justify-between gap-4 rounded-xl bg-[#f2f7ef] px-3 py-2.5 dark:bg-[#10251A]">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wide text-[#66806b] dark:text-[#91AA98]">
+              STATUS PESANAN
+              </p>
+              <p class="mt-0.5 text-xs font-extrabold text-[#174a34] dark:text-[#e3bf63]">
+              {{
+                {
+                  pending: "Menunggu",
+                  processing: "Diproses",
+                  shipped: "Dikirim"
+                }[trackingOrder.order_status] || trackingOrder.order_status
+              }}
+              </p>
+            </div>
+            <p class="max-w-[58%] truncate text-right text-xs leading-relaxed text-[#174a34] dark:text-[#D1E3D5]" :title="trackingOrder.shipping_address">
+              {{ trackingOrder.shipping_address }}
+            </p>
+          </div>
+
+          <CustomerTrackingMap
+            :address="trackingOrder.shipping_address"
+          />
+
+          <a
+            :href="trackingMapOpenUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#123d28] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#17613b]"
+          >
+            ↗ Buka Google Maps
+          </a>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
