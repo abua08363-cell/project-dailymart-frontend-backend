@@ -63,13 +63,34 @@ onMounted(() => loadCustomers());
 <template>
   <div class="w-full">
     <!-- Header -->
-    <div class="mb-6">
-      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-[#F0F7F1]">
-        Data Pelanggan
-      </h1>
-      <p class="mt-1 text-sm text-slate-500 dark:text-[#91AA98]">
-        Informasi pelanggan yang melakukan transaksi di DailyMart.
-      </p>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-[#F0F7F1]">
+          Data Pelanggan
+        </h1>
+        <p class="mt-1 text-sm text-slate-500 dark:text-[#91AA98]">
+          Informasi pelanggan yang melakukan transaksi di DailyMart.
+        </p>
+      </div>
+        <button
+          type="button"
+          :disabled="isLoading"
+          @click="loadCustomers(pagination.current_page)"
+          class="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 dark:border-[#244632] dark:bg-[#10251A] dark:text-[#D1E3D5] dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10"
+        >
+          <svg
+            class="h-4 w-4"
+            :class="{ 'animate-spin': isLoading }"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6" />
+            <path d="M16.5 3.5v3h-3" />
+          </svg>
+          {{ isLoading ? "Memuat..." : "Muat ulang" }}
+        </button>
     </div>
 
     <!-- Ringkasan -->

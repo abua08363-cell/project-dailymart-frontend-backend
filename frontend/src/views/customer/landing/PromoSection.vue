@@ -86,7 +86,10 @@
         <h3
           class="font-display mt-2 text-3xl font-bold leading-tight tracking-tight text-[#123d28] dark:text-[#F0F7F1]"
         >
-          Pengiriman<br /><span class="italic text-[#1f6b44] dark:text-[#80D6A0]">30 Menit!</span>
+          Pengiriman<br /><span
+            class="italic text-[#1f6b44] dark:text-[#80D6A0]"
+            >30 Menit!</span
+          >
         </h3>
         <p class="mt-2 text-[11px] text-[#6c6540] dark:text-[#B7CDBB]">
           Antar cepat sampai depan pintu.

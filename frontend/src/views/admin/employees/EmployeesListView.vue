@@ -116,16 +116,39 @@ onBeforeUnmount(() => {
         </p>
       </div>
 
-      <RouterLink
-        to="/admin/employees/create"
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          :disabled="isLoading"
+          @click="loadEmployees(pagination.current_page)"
+          class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 dark:border-[#244632] dark:bg-[#10251A] dark:text-[#D1E3D5] dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10"
+        >
+          <svg
+            class="h-4 w-4"
+            :class="{ 'animate-spin': isLoading }"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M20 7v5h-5" />
+            <path d="M20 12a8 8 0 1 1-2.34-5.66L20 12" />
+          </svg>
+          Muat ulang
+        </button>
+
+        <RouterLink
+          to="/admin/employees/create"
         class="inline-flex items-center gap-2 rounded-xl bg-[#087A43] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-950/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0A9653] hover:shadow-emerald-900/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
       >
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <path d="M12 5v14M5 12h14" />
         </svg>
-        Tambah Karyawan
-      </RouterLink>
-    </header>
+            Tambah Karyawan
+          </RouterLink>
+        </div>
+      </header>
 
     <!-- ALERT -->
     <Transition name="fade">

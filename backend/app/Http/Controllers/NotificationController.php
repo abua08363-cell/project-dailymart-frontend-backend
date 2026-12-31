@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Product;
 use App\Notifications\ReviewReceivedNotification;
+use App\Notifications\OrderActivityNotification;
+use App\Notifications\NewsletterSubscribedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,6 +20,12 @@ class NotificationController extends Controller
             'unread_count' => $user->unreadNotifications()->count(),
             'review_unread_count' => $user->unreadNotifications()
                 ->where('type', ReviewReceivedNotification::class)
+                ->count(),
+            'newsletter_unread_count' => $user->unreadNotifications()
+                ->where('type', NewsletterSubscribedNotification::class)
+                ->count(),
+            'order_unread_count' => $user->unreadNotifications()
+                ->where('type', OrderActivityNotification::class)
                 ->count(),
             'order_action_count' => Order::query()
                 ->whereNull('archived_at')

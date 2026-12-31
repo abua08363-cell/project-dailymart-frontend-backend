@@ -2,7 +2,7 @@
   <Transition name="toast">
     <div
       v-if="toast.show"
-      class="fixed bottom-5 left-1/2 z-[70] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-xl bg-[#0f2a18] px-4 py-3 text-xs text-white shadow-2xl"
+      class="fixed bottom-[calc(10rem+env(safe-area-inset-bottom))] left-1/2 z-[70] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-xl bg-[#0f2a18] px-4 py-3 text-xs text-white shadow-2xl md:bottom-5"
       role="status"
     >
       <span>✅</span>

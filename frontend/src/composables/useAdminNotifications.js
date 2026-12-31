@@ -7,6 +7,7 @@ import {
 
 const unreadCount = ref(0);
 const reviewUnreadCount = ref(0);
+const newsletterUnreadCount = ref(0);
 const orderUnreadCount = ref(0);
 const orderActionCount = ref(0);
 const lowStockCount = ref(0);
@@ -27,9 +28,12 @@ async function refreshNotifications() {
 
     unreadCount.value = data.unread_count ?? 0;
     reviewUnreadCount.value = data.review_unread_count ?? 0;
-    orderUnreadCount.value = Math.max(
+    newsletterUnreadCount.value = data.newsletter_unread_count ?? 0;
+    orderUnreadCount.value = data.order_unread_count ?? Math.max(
       0,
-      unreadCount.value - reviewUnreadCount.value,
+      unreadCount.value -
+        reviewUnreadCount.value -
+        newsletterUnreadCount.value,
     );
     orderActionCount.value = data.order_action_count ?? 0;
     lowStockCount.value = data.low_stock_count ?? 0;
@@ -85,6 +89,7 @@ export function useAdminNotifications() {
   return {
     unreadCount,
     reviewUnreadCount,
+    newsletterUnreadCount,
     orderUnreadCount,
     orderActionCount,
     lowStockCount,

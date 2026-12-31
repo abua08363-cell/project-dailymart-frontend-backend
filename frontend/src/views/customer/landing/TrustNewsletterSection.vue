@@ -86,39 +86,57 @@
     <!-- NEWSLETTER -->
     <div
       v-reveal="200"
-      class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0e3022] to-[#1f6b44] p-7 text-white shadow-xl shadow-[#123d28]/20"
+      class="relative flex flex-col overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0e3022] to-[#1f6b44] p-7 text-white shadow-xl shadow-[#123d28]/20"
     >
-      <div
-        class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#e3bf63]/15"
-      ></div>
-      <h3
-        class="relative text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#e3bf63]"
-      >
+      <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#e3bf63]/15"></div>
+      <h3 class="relative text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#e3bf63]">
         Penawaran Eksklusif
       </h3>
       <p class="font-display relative mt-2 text-xl font-semibold leading-7">
         Dapatkan promo terbaik langsung di inbox Anda.
       </p>
-      <form
-        class="relative mt-4 flex overflow-hidden rounded-full bg-white/10 p-1 ring-1 ring-white/25 backdrop-blur focus-within:ring-[#e3bf63]"
-        @submit.prevent="onSubscribe"
-      >
-        <input
-          v-model="email"
-          type="email"
-          required
-          placeholder="Masukkan email Anda"
-          aria-label="Email"
-          class="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-[11px] text-white outline-none placeholder:text-white/60"
-        />
-        <button
-          class="rounded-full bg-[#e3bf63] px-4 text-[10px] font-extrabold text-[#2a1f00] transition hover:bg-[#f0cd75]"
+
+      <div class="relative mt-4">
+        <div
+          v-if="!subscribed"
+          class="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 p-1.5"
         >
-          BERLANGGANAN
-        </button>
-      </form>
-      <p class="relative mt-3 text-[9px] text-white/60">
-        Kami menjaga privasi Anda. Berhenti berlangganan kapan saja.
+          <input
+            type="email"
+            :value="isLoggedIn ? email : ''"
+            readonly
+            :placeholder="isLoggedIn ? 'Memuat email akun...' : 'Masukkan email Anda'"
+            aria-label="Email newsletter"
+            class="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-white outline-none placeholder:text-white/60"
+          />
+          <button
+            type="button"
+            :disabled="loading || (isLoggedIn && !email)"
+            class="shrink-0 rounded-full bg-[#e3bf63] px-4 py-3 text-[10px] font-extrabold text-[#2a1f00] transition hover:bg-[#f0cd75] disabled:opacity-60"
+            @click="emit('subscribe')"
+          >
+            {{ loading ? 'MEMPROSES...' : 'BERLANGGANAN' }}
+          </button>
+        </div>
+
+        <div v-else class="rounded-xl border border-white/20 bg-white/10 px-3 py-3">
+          <p class="text-xs font-bold text-[#f3d77f]">✓ Anda sudah berlangganan</p>
+          <p class="mt-1 break-all text-[11px] text-white/75">{{ email }}</p>
+          <p class="mt-1 text-[10px] text-white/70">
+            Informasi promo DailyMart akan dikirim ke email akun Anda.
+          </p>
+          <button
+            type="button"
+            :disabled="loading"
+            class="mt-3 w-full rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-[10px] font-extrabold text-white hover:bg-white/20 disabled:opacity-60"
+            @click="emit('unsubscribe')"
+          >
+            {{ loading ? 'MEMPROSES...' : 'BERHENTI BERLANGGANAN' }}
+          </button>
+        </div>
+      </div>
+      <p class="relative mt-auto pt-4 text-[9px] text-white/60">
+        Kami menjaga privasi Anda. Anda dapat berhenti berlangganan kapan saja.
       </p>
     </div>
   </section>
@@ -128,7 +146,14 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { vReveal } from "../shared/reveal.js";
 
-const emit = defineEmits(["subscribe"]);
+const props = defineProps({
+  isLoggedIn: { type: Boolean, default: false },
+  email: { type: String, default: "" },
+  subscribed: { type: Boolean, default: false },
+  loading: { type: Boolean, default: false },
+});
+
+const emit = defineEmits(["subscribe", "unsubscribe", "login"]);
 
 const testimonials = [
   "Belanja kebutuhan sehari-hari jadi lebih praktis. Pilihan produk lengkap dan mudah ditemukan.",
@@ -137,7 +162,6 @@ const testimonials = [
 ];
 
 const current = ref(0);
-const email = ref("");
 let timer = null;
 
 function start() {
@@ -153,11 +177,6 @@ function stop() {
 function goTo(index) {
   current.value = index;
   start();
-}
-
-function onSubscribe() {
-  emit("subscribe");
-  email.value = "";
 }
 
 onMounted(start);

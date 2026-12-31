@@ -23,6 +23,7 @@ import SalesReportView from "../views/admin/reports/SalesReportView.vue";
 import AdminUsersListView from "../views/admin/users/AdminUsersListView.vue";
 import AdminUserFormView from "../views/admin/users/AdminUserFormView.vue";
 import ReviewsListView from "../views/admin/reviews/ReviewsListView.vue";
+import NewsletterListView from "../views/admin/newsletter/NewsletterListView.vue";
 import CustomerLogin from "../views/customer/auth/CustomerLogin.vue";
 import CustomerRegister from "../views/customer/auth/CustomerRegister.vue";
 import CustomerAccount from "../views/customer/auth/CustomerAccount.vue";
@@ -110,6 +111,12 @@ const router = createRouter({
       path: "/admin/reviews",
       name: "admin.reviews",
       component: ReviewsListView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/admin/newsletter",
+      name: "admin.newsletter",
+      component: NewsletterListView,
       meta: { requiresAuth: true },
     },
     {

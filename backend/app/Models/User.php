@@ -24,6 +24,11 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
+    public function newsletterSubscription()
+    {
+        return $this->hasOne(NewsletterSubscription::class);
+    }
+
     public function addresses()
     {
         return $this->hasMany(CustomerAddress::class);

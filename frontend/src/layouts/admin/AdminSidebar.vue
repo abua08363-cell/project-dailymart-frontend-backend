@@ -12,7 +12,12 @@ defineProps({
 
 const route = useRoute();
 const auth = useAuth();
-const { orderUnreadCount, reviewUnreadCount } = useAdminNotifications();
+const {
+  orderUnreadCount,
+  reviewUnreadCount,
+  newsletterUnreadCount,
+  lowStockCount,
+} = useAdminNotifications();
 const year = new Date().getFullYear();
 
 // Isi path SVG (viewBox 24x24)
@@ -24,6 +29,7 @@ const icons = {
   review:
     "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
   customer: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-6 8-6s8 2 8 6",
+  newsletter: "M3 5h18v14H3zM3 7l9 7 9-7",
   employee: "M4 8h16v12H4zM9 8V4h6v4M4 13h16",
   admin: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
   report: "M4 20h16M7 20v-7M12 20V5M17 20v-10",
@@ -46,6 +52,7 @@ const groups = [
       { label: "Pesanan", path: "/admin/orders", icon: "order" },
       { label: "Ulasan Customer", path: "/admin/reviews", icon: "review" },
       { label: "Pelanggan", path: "/admin/customers", icon: "customer" },
+      { label: "Newsletter", path: "/admin/newsletter", icon: "newsletter" },
     ],
   },
   {
@@ -79,8 +86,16 @@ const visibleGroups = computed(() => {
 });
 
 const badges = computed(() => ({
+  "/admin/products": {
+    count: lowStockCount.value,
+    color: "bg-amber-500",
+  },
   "/admin/orders": { count: orderUnreadCount.value, color: "bg-red-500" },
   "/admin/reviews": { count: reviewUnreadCount.value, color: "bg-violet-500" },
+  "/admin/newsletter": {
+    count: newsletterUnreadCount.value,
+    color: "bg-blue-500",
+  },
 }));
 
 function isActive(path) {

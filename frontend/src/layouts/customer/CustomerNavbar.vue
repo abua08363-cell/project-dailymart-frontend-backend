@@ -183,6 +183,7 @@
           type="button"
           class="flex items-center gap-2.5 rounded-full p-1 text-left text-xs transition hover:bg-[#f1ecd9] dark:hover:bg-[#193D2A] sm:pr-3"
           aria-label="Buka keranjang"
+          data-cart-target="navbar"
           @click="$emit('open-cart')"
         >
           <span

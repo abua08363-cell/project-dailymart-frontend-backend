@@ -57,6 +57,7 @@ const trackingMapOpenUrl = computed(() =>
 );
 const toast = ref({ show: false, text: "" });
 let toastTimer = null;
+const newsletter = ref({ subscribed: false, loading: false });
 
 const brokenImages = ref({});
 const favoriteIds = ref([]);
@@ -340,11 +341,72 @@ async function toggleFavorite(product) {
 
 watch(
   () => customerAuth.token,
-  (token) => {
-    if (token) loadFavorites();
-    else favoriteIds.value = [];
+  async (token) => {
+    if (token) {
+      loadFavorites();
+      await loadNewsletterStatus();
+    } else {
+      favoriteIds.value = [];
+      newsletter.value.subscribed = false;
+    }
   }
 );
+
+async function loadNewsletterStatus() {
+  if (!customerAuth.isLoggedIn) {
+    newsletter.value.subscribed = false;
+    return;
+  }
+
+  try {
+    if (!customerAuth.user) await customerAuth.fetchUser();
+
+    const { data } = await customerClient.get("/customer/newsletter");
+    newsletter.value.subscribed = Boolean(data.subscribed);
+  } catch (error) {
+    console.warn("Gagal memuat status newsletter:", error);
+    newsletter.value.subscribed = false;
+  }
+}
+
+async function subscribeNewsletter() {
+  if (!customerAuth.isLoggedIn) {
+    notify("Silakan login ke akun DailyMart terlebih dahulu untuk berlangganan newsletter.");
+    return;
+  }
+
+  newsletter.value.loading = true;
+
+  try {
+    const { data } = await customerClient.post("/customer/newsletter");
+    newsletter.value.subscribed = Boolean(data.subscribed);
+    notify(data.message || "Berhasil berlangganan newsletter DailyMart.");
+  } catch (error) {
+    notify(error.response?.data?.message || "Newsletter gagal diaktifkan.");
+  } finally {
+    newsletter.value.loading = false;
+  }
+}
+
+async function unsubscribeNewsletter() {
+  if (!customerAuth.isLoggedIn) return;
+
+  newsletter.value.loading = true;
+
+  try {
+    const { data } = await customerClient.delete("/customer/newsletter");
+    newsletter.value.subscribed = Boolean(data.subscribed);
+    notify(data.message || "Berhasil berhenti berlangganan.");
+  } catch (error) {
+    notify(error.response?.data?.message || "Gagal berhenti berlangganan.");
+  } finally {
+    newsletter.value.loading = false;
+  }
+}
+
+function openNewsletterLogin() {
+  router.push({ name: "customer.login", query: { redirect: "/" } });
+}
 
 function notify(text) {
   toast.value = { show: true, text };
@@ -805,6 +867,7 @@ onMounted(async () => {
   loadCategories();
   loadProducts();
   await loadFavorites();
+  await loadNewsletterStatus();
   window.addEventListener("keydown", onKeydown);
 });
 
@@ -878,7 +941,13 @@ onBeforeUnmount(() => {
       <BenefitsSection :benefits="benefits" />
 
       <TrustNewsletterSection
-        @subscribe="notify('Terima kasih sudah berlangganan!')"
+        :is-logged-in="customerAuth.isLoggedIn"
+        :email="customerAuth.user?.email || ''"
+        :subscribed="newsletter.subscribed"
+        :loading="newsletter.loading"
+        @subscribe="subscribeNewsletter"
+        @unsubscribe="unsubscribeNewsletter"
+        @login="openNewsletterLogin"
       />
 
       <div class="h-8"></div>
@@ -889,6 +958,29 @@ onBeforeUnmount(() => {
       @select-category="selectCategory"
       @open-transactions="openOrderTracking"
     />
+
+    <nav
+      aria-label="Navigasi bawah"
+      class="fixed inset-x-0 bottom-0 z-50 border-t border-[#e4eadd] bg-white/95 px-2 pt-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(14,48,34,.08)] backdrop-blur-xl dark:border-[#244632] dark:bg-[#0B1B12]/95 md:hidden"
+    >
+      <div class="mx-auto grid max-w-lg grid-cols-4">
+        <button
+          v-for="item in [
+            { label: 'Beranda', id: 'top', icon: '⌂' },
+            { label: 'Kategori', id: 'kategori', icon: '▦' },
+            { label: 'Promo', id: 'promo', icon: '%' },
+            { label: 'Produk', id: 'produk', icon: '🛒' },
+          ]"
+          :key="item.id"
+          type="button"
+          class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold text-[#52634f] transition hover:bg-[#eef4e6] hover:text-[#123d28] dark:text-[#A9C0AE] dark:hover:bg-white/10 dark:hover:text-[#E7C66D]"
+          @click="scrollToId(item.id)"
+        >
+          <span class="text-lg leading-5" aria-hidden="true">{{ item.icon }}</span>
+          {{ item.label }}
+        </button>
+      </div>
+    </nav>
 
     <ToastNotification
       :toast="toast"

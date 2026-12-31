@@ -161,11 +161,34 @@ onUnmounted(() => clearTimeout(searchTimeout));
       class="hero relative overflow-hidden rounded-2xl p-6 text-white shadow-lg sm:p-8"
     >
       <div class="orb" aria-hidden="true"></div>
-      <h1 class="relative text-2xl font-bold sm:text-3xl">Ulasan Pelanggan</h1>
-      <p class="relative mt-2 max-w-xl text-sm text-emerald-100/80">
-        Pantau penilaian, pahami pengalaman pelanggan, dan lihat produk yang
-        paling disukai di DailyMart.
-      </p>
+      <div class="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold sm:text-3xl">Ulasan Pelanggan</h1>
+          <p class="mt-2 max-w-xl text-sm text-emerald-100/80">
+            Pantau penilaian, pahami pengalaman pelanggan, dan lihat produk yang
+            paling disukai di DailyMart.
+          </p>
+        </div>
+        <button
+          type="button"
+          :disabled="loading"
+          @click="loadReviews(pagination.current_page)"
+          class="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 dark:border-[#244632] dark:bg-[#10251A] dark:text-[#D1E3D5] dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10"
+        >
+          <svg
+            class="h-4 w-4"
+            :class="{ 'animate-spin': loading }"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6" />
+            <path d="M16.5 3.5v3h-3" />
+          </svg>
+          {{ loading ? "Memuat..." : "Muat ulang" }}
+        </button>
+      </div>
     </header>
 
     <p

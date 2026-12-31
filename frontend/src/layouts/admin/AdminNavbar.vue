@@ -33,6 +33,11 @@ async function openNotification(notification) {
     return;
   }
 
+  if (notification.data?.type === "newsletter_subscribed") {
+    router.push("/admin/newsletter");
+    return;
+  }
+
   const orderId = notification.data?.order_id;
 
   if (orderId) {
@@ -68,6 +73,7 @@ const pages = [
   ["/admin/orders", "Manajemen Pesanan"],
   ["/admin/employees", "Data Karyawan"],
   ["/admin/customers", "Data Pelanggan"],
+  ["/admin/newsletter", "Manajemen Newsletter"],
   ["/admin/reports/sales", "Laporan Penjualan"],
   ["/admin/settings/payment", "Pengaturan Pembayaran"],
   ["/admin/profile", "Profil Admin"],
@@ -248,14 +254,18 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
               class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 text-left transition dark:border-[#244632]"
               :class="notification.data?.type === 'review_received'
                 ? 'bg-violet-50/80 hover:bg-violet-100 dark:bg-violet-400/10 dark:hover:bg-violet-400/20'
-                : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-400/10'"
+                : notification.data?.type === 'newsletter_subscribed'
+                  ? 'bg-blue-50/80 hover:bg-blue-100 dark:bg-blue-400/10 dark:hover:bg-blue-400/20'
+                  : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-400/10'"
               @click="openNotification(notification)"
             >
               <span
                 class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
                 :class="notification.data?.type === 'review_received'
                   ? 'bg-violet-200 text-violet-800 dark:bg-violet-400/20 dark:text-violet-300'
-                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-[#8CE6AF]'"
+                  : notification.data?.type === 'newsletter_subscribed'
+                    ? 'bg-blue-200 text-blue-800 dark:bg-blue-400/20 dark:text-blue-300'
+                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-[#8CE6AF]'"
               >
                 <svg
                   v-if="notification.data?.type === 'review_received'"
@@ -264,6 +274,19 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                   fill="currentColor"
                 >
                   <path d="m12 2 2.9 6.1 6.7 1-4.8 4.7 1.1 6.7-5.9-3.2-5.9 3.2 1.1-6.7-4.8-4.7 6.7-1L12 2Z" />
+                </svg>
+                <svg
+                  v-else-if="notification.data?.type === 'newsletter_subscribed'"
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
                 </svg>
                 <svg
                   v-else
@@ -292,14 +315,14 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                 </span>
 
                 <span class="mt-1 block text-[10px] text-gray-500 dark:text-[#86A391]">
-                  {{ notification.data?.product_name || notification.data?.order_number || "" }} · {{ notificationDate(notification.created_at) }}
+                  {{ notification.data?.email || notification.data?.product_name || notification.data?.order_number || "" }} · {{ notificationDate(notification.created_at) }}
                 </span>
               </span>
             </button>
 
             <div v-if="notifications.length === 0" class="px-4 py-10 text-center">
               <p class="text-sm font-semibold text-gray-600 dark:text-[#C6DCCB]">Belum ada notifikasi</p>
-              <p class="mt-1 text-xs text-gray-400 dark:text-[#86A391]">Aktivitas pesanan dan ulasan akan muncul di sini.</p>
+              <p class="mt-1 text-xs text-gray-400 dark:text-[#86A391]">Aktivitas pesanan, ulasan, dan newsletter akan muncul di sini.</p>
             </div>
           </div>
         </div>

@@ -14,6 +14,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\AdminReviewController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,9 @@ Route::prefix('customer')->group(function () {
     Route::middleware(['auth:sanctum', 'customer'])->group(function () {
 
         Route::post('/logout', [CustomerAuthController::class, 'logout']);
+        Route::get('/newsletter', [NewsletterController::class, 'status']);
+        Route::post('/newsletter', [NewsletterController::class, 'subscribe']);
+        Route::delete('/newsletter', [NewsletterController::class, 'unsubscribe']);
         Route::get('/me', [CustomerAuthController::class, 'me']);
         Route::post('/profile', [CustomerAuthController::class, 'updateProfile']);
         Route::get('/orders', [CustomerAuthController::class, 'orders']);
@@ -92,7 +96,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/admin/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 
         Route::get('/admin/dashboard', [OrderController::class, 'dashboardSummary']);
-        Route::get('/admin/reviews', [AdminReviewController::class, 'index']);
+        Route::get('/admin/newsletter', [NewsletterController::class, 'adminIndex']);
+    Route::get('/admin/reviews', [AdminReviewController::class, 'index']);
         Route::delete('/admin/reviews/{review}', [AdminReviewController::class, 'destroy']);
         Route::get('/admin/reports/sales', [OrderController::class, 'salesReport']);
 
