@@ -2,10 +2,11 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "../../store/auth";
-import { adminDark, toggleAdminTheme } from "../../composables/useDailyMartTheme";
+import {
+  adminDark,
+  toggleAdminTheme,
+} from "../../composables/useDailyMartTheme";
 import { useAdminNotifications } from "../../composables/useAdminNotifications";
-
-defineEmits(["toggle-menu"]);
 
 const auth = useAuth();
 const route = useRoute();
@@ -75,7 +76,8 @@ const pages = [
   ["/admin/customers", "Data Pelanggan"],
   ["/admin/newsletter", "Manajemen Newsletter"],
   ["/admin/reports/sales", "Laporan Penjualan"],
-  ["/admin/settings/payment", "Pengaturan Pembayaran"],
+  ["/admin/settings/payment", "Pengaturan Web"],
+  
   ["/admin/profile", "Profil Admin"],
 ];
 
@@ -113,31 +115,31 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
 </script>
 
 <template>
-  <header class="admin-navbar sticky top-0 z-30 flex h-[66px] min-h-[66px] shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white/95 px-3 backdrop-blur-xl transition-colors duration-200 dark:border-[#244632] dark:bg-[#091A10]/95 sm:h-[72px] sm:min-h-[72px] sm:px-5 lg:px-8">
+  <header
+    class="admin-navbar sticky top-0 z-30 flex h-[66px] min-h-[66px] shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white/95 px-3 backdrop-blur-xl transition-colors duration-200 dark:border-[#244632] dark:bg-[#091A10]/95 sm:h-[72px] sm:min-h-[72px] sm:px-5 lg:px-8"
+  >
     <!-- LEFT -->
     <div class="flex min-w-0 items-center gap-3">
-      <button
-        type="button"
-        aria-label="Buka menu navigasi"
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-700 transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 dark:border-[#315840] dark:bg-[#142B1D] dark:text-[#C6DCCB] dark:hover:border-emerald-500 dark:hover:bg-emerald-400/15 dark:hover:text-[#8CE6AF] md:hidden"
-        @click="$emit('toggle-menu')"
-      >
-        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M4 6h16M4 12h10M4 18h16" />
-        </svg>
-      </button>
-
       <div class="min-w-0">
-        <p v-if="firstName" class="hidden truncate text-xs text-gray-500 dark:text-[#86A391] lg:block">
+        <p
+          v-if="firstName"
+          class="hidden truncate text-xs text-gray-500 dark:text-[#86A391] lg:block"
+        >
           {{ greeting }},
-          <span class="font-semibold text-gray-800 dark:text-[#D1E3D5]">{{ firstName }}</span>
+          <span class="font-semibold text-gray-800 dark:text-[#D1E3D5]">{{
+            firstName
+          }}</span>
         </p>
 
-        <h1 class="truncate text-base font-bold tracking-tight text-gray-900 dark:text-[#F0F8F2] sm:text-xl lg:text-[22px]">
+        <h1
+          class="truncate text-base font-bold tracking-tight text-gray-900 dark:text-[#F0F8F2] sm:text-xl lg:text-[22px]"
+        >
           {{ pageTitle }}
         </h1>
 
-        <p class="truncate text-[11px] capitalize text-gray-500 dark:text-[#86A391] lg:hidden">
+        <p
+          class="truncate text-[11px] capitalize text-gray-500 dark:text-[#86A391] lg:hidden"
+        >
           {{ dateText }}
         </p>
       </div>
@@ -146,8 +148,18 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
     <!-- RIGHT -->
     <div class="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
       <!-- DATE -->
-      <div class="hidden items-center gap-2.5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs text-gray-600 transition-all duration-200 hover:border-emerald-300 hover:bg-emerald-50 dark:border-[#244632] dark:bg-[#10251A] dark:text-[#B5CCBA] dark:hover:border-[#39734D] dark:hover:bg-[#173322] xl:flex">
-        <svg viewBox="0 0 24 24" class="h-4 w-4 text-emerald-700 dark:text-[#65D99A]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <div
+        class="hidden items-center gap-2.5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs text-gray-600 transition-all duration-200 hover:border-emerald-300 hover:bg-emerald-50 dark:border-[#244632] dark:bg-[#10251A] dark:text-[#B5CCBA] dark:hover:border-[#39734D] dark:hover:bg-[#173322] xl:flex"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="h-4 w-4 text-emerald-700 dark:text-[#65D99A]"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect x="3" y="4" width="18" height="17" rx="2" />
           <path d="M3 9h18M8 2v4M16 2v4" />
         </svg>
@@ -155,14 +167,30 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
       </div>
 
       <!-- CLOCK -->
-      <div class="hidden items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-400/10 dark:hover:border-emerald-600 dark:hover:bg-emerald-400/15 lg:flex" role="timer" :aria-label="`Pukul ${timeParts.hours}.${timeParts.minutes} WIB`">
-        <svg viewBox="0 0 24 24" class="h-4 w-4 text-emerald-700 dark:text-[#65D99A]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <div
+        class="hidden items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-400/10 dark:hover:border-emerald-600 dark:hover:bg-emerald-400/15 lg:flex"
+        role="timer"
+        :aria-label="`Pukul ${timeParts.hours}.${timeParts.minutes} WIB`"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="h-4 w-4 text-emerald-700 dark:text-[#65D99A]"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7v5l3 2" />
         </svg>
-        <span class="text-xs font-bold tabular-nums text-emerald-900 dark:text-[#8CE6AF]">
+        <span
+          class="text-xs font-bold tabular-nums text-emerald-900 dark:text-[#8CE6AF]"
+        >
           {{ timeParts.hours }}:{{ timeParts.minutes }}
-          <span class="ml-0.5 text-[10px] font-semibold text-emerald-700 dark:text-[#65D99A]">WIB</span>
+          <span
+            class="ml-0.5 text-[10px] font-semibold text-emerald-700 dark:text-[#65D99A]"
+            >WIB</span
+          >
         </span>
       </div>
 
@@ -177,7 +205,15 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
           class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#315840] dark:bg-[#142B1D] dark:text-[#C6DCCB] dark:hover:border-emerald-500 dark:hover:bg-emerald-400/15 dark:hover:text-[#8CE6AF]"
           @click="notificationOpen = !notificationOpen"
         >
-          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
             <path d="M10 21h4" />
           </svg>
@@ -186,7 +222,11 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
             v-if="unreadCount + lowStockCount > 0"
             class="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[9px] font-bold text-white dark:border-[#091A10]"
           >
-            {{ unreadCount + lowStockCount > 99 ? "99+" : unreadCount + lowStockCount }}
+            {{
+              unreadCount + lowStockCount > 99
+                ? "99+"
+                : unreadCount + lowStockCount
+            }}
           </span>
         </button>
 
@@ -194,10 +234,16 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
           v-if="notificationOpen"
           class="absolute right-0 top-[calc(100%+12px)] z-50 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-[#315840] dark:bg-[#10251A]"
         >
-          <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-[#244632]">
+          <div
+            class="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-[#244632]"
+          >
             <div>
-              <p class="text-sm font-bold text-gray-900 dark:text-[#F0F8F2]">Notifikasi</p>
-              <p class="mt-0.5 text-[11px] text-gray-500 dark:text-[#86A391]">{{ unreadCount }} belum dibaca</p>
+              <p class="text-sm font-bold text-gray-900 dark:text-[#F0F8F2]">
+                Notifikasi
+              </p>
+              <p class="mt-0.5 text-[11px] text-gray-500 dark:text-[#86A391]">
+                {{ unreadCount }} belum dibaca
+              </p>
             </div>
 
             <button
@@ -219,7 +265,9 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                 <p class="text-xs font-bold text-amber-800 dark:text-amber-300">
                   Peringatan stok menipis
                 </p>
-                <span class="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-400/20 dark:text-amber-200">
+                <span
+                  class="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-400/20 dark:text-amber-200"
+                >
                   {{ lowStockCount }} produk
                 </span>
               </div>
@@ -231,10 +279,14 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                 :key="product.id"
                 class="flex items-center justify-between gap-3 border-t border-amber-200/70 py-2 first:border-0 dark:border-amber-800/30"
               >
-                <span class="min-w-0 truncate text-xs font-medium text-gray-800 dark:text-[#EAF5ED]">
+                <span
+                  class="min-w-0 truncate text-xs font-medium text-gray-800 dark:text-[#EAF5ED]"
+                >
                   {{ product.name }}
                 </span>
-                <span class="shrink-0 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                <span
+                  class="shrink-0 text-[10px] font-bold text-amber-800 dark:text-amber-300"
+                >
                   Stok {{ product.stock }} / Min. {{ product.minimum_stock }}
                 </span>
               </RouterLink>
@@ -243,7 +295,8 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                 v-if="lowStockCount > lowStockProducts.length"
                 class="mt-1 text-[10px] text-amber-700 dark:text-amber-300"
               >
-                Dan {{ lowStockCount - lowStockProducts.length }} produk lainnya.
+                Dan {{ lowStockCount - lowStockProducts.length }} produk
+                lainnya.
               </p>
             </div>
 
@@ -252,20 +305,24 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
               :key="notification.id"
               type="button"
               class="flex w-full items-start gap-3 border-b border-gray-100 px-4 py-3 text-left transition dark:border-[#244632]"
-              :class="notification.data?.type === 'review_received'
-                ? 'bg-violet-50/80 hover:bg-violet-100 dark:bg-violet-400/10 dark:hover:bg-violet-400/20'
-                : notification.data?.type === 'newsletter_subscribed'
-                  ? 'bg-blue-50/80 hover:bg-blue-100 dark:bg-blue-400/10 dark:hover:bg-blue-400/20'
-                  : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-400/10'"
+              :class="
+                notification.data?.type === 'review_received'
+                  ? 'bg-violet-50/80 hover:bg-violet-100 dark:bg-violet-400/10 dark:hover:bg-violet-400/20'
+                  : notification.data?.type === 'newsletter_subscribed'
+                    ? 'bg-blue-50/80 hover:bg-blue-100 dark:bg-blue-400/10 dark:hover:bg-blue-400/20'
+                    : 'hover:bg-emerald-50/70 dark:hover:bg-emerald-400/10'
+              "
               @click="openNotification(notification)"
             >
               <span
                 class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                :class="notification.data?.type === 'review_received'
-                  ? 'bg-violet-200 text-violet-800 dark:bg-violet-400/20 dark:text-violet-300'
-                  : notification.data?.type === 'newsletter_subscribed'
-                    ? 'bg-blue-200 text-blue-800 dark:bg-blue-400/20 dark:text-blue-300'
-                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-[#8CE6AF]'"
+                :class="
+                  notification.data?.type === 'review_received'
+                    ? 'bg-violet-200 text-violet-800 dark:bg-violet-400/20 dark:text-violet-300'
+                    : notification.data?.type === 'newsletter_subscribed'
+                      ? 'bg-blue-200 text-blue-800 dark:bg-blue-400/20 dark:text-blue-300'
+                      : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-[#8CE6AF]'
+                "
               >
                 <svg
                   v-if="notification.data?.type === 'review_received'"
@@ -273,10 +330,14 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                   class="h-4 w-4"
                   fill="currentColor"
                 >
-                  <path d="m12 2 2.9 6.1 6.7 1-4.8 4.7 1.1 6.7-5.9-3.2-5.9 3.2 1.1-6.7-4.8-4.7 6.7-1L12 2Z" />
+                  <path
+                    d="m12 2 2.9 6.1 6.7 1-4.8 4.7 1.1 6.7-5.9-3.2-5.9 3.2 1.1-6.7-4.8-4.7 6.7-1L12 2Z"
+                  />
                 </svg>
                 <svg
-                  v-else-if="notification.data?.type === 'newsletter_subscribed'"
+                  v-else-if="
+                    notification.data?.type === 'newsletter_subscribed'
+                  "
                   viewBox="0 0 24 24"
                   class="h-4 w-4"
                   fill="none"
@@ -305,7 +366,9 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
 
               <span class="min-w-0 flex-1">
                 <span class="flex items-start justify-between gap-2">
-                  <span class="text-xs font-semibold text-gray-800 dark:text-[#EAF5ED]">
+                  <span
+                    class="text-xs font-semibold text-gray-800 dark:text-[#EAF5ED]"
+                  >
                     {{ notification.data?.message || "Aktivitas pesanan" }}
                   </span>
                   <span
@@ -314,15 +377,32 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
                   ></span>
                 </span>
 
-                <span class="mt-1 block text-[10px] text-gray-500 dark:text-[#86A391]">
-                  {{ notification.data?.email || notification.data?.product_name || notification.data?.order_number || "" }} · {{ notificationDate(notification.created_at) }}
+                <span
+                  class="mt-1 block text-[10px] text-gray-500 dark:text-[#86A391]"
+                >
+                  {{
+                    notification.data?.email ||
+                    notification.data?.product_name ||
+                    notification.data?.order_number ||
+                    ""
+                  }}
+                  · {{ notificationDate(notification.created_at) }}
                 </span>
               </span>
             </button>
 
-            <div v-if="notifications.length === 0" class="px-4 py-10 text-center">
-              <p class="text-sm font-semibold text-gray-600 dark:text-[#C6DCCB]">Belum ada notifikasi</p>
-              <p class="mt-1 text-xs text-gray-400 dark:text-[#86A391]">Aktivitas pesanan, ulasan, dan newsletter akan muncul di sini.</p>
+            <div
+              v-if="notifications.length === 0"
+              class="px-4 py-10 text-center"
+            >
+              <p
+                class="text-sm font-semibold text-gray-600 dark:text-[#C6DCCB]"
+              >
+                Belum ada notifikasi
+              </p>
+              <p class="mt-1 text-xs text-gray-400 dark:text-[#86A391]">
+                Aktivitas pesanan, ulasan, dan newsletter akan muncul di sini.
+              </p>
             </div>
           </div>
         </div>
@@ -336,11 +416,29 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
         :title="adminDark ? 'Light Mode' : 'Dark Mode'"
         @click="toggleAdminTheme"
       >
-        <svg v-if="adminDark" viewBox="0 0 24 24" class="h-5 w-5 transition-transform duration-300 group-hover:rotate-45" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <svg
+          v-if="adminDark"
+          viewBox="0 0 24 24"
+          class="h-5 w-5 transition-transform duration-300 group-hover:rotate-45"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
           <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+          <path
+            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+          />
         </svg>
-        <svg v-else viewBox="0 0 24 24" class="h-5 w-5 transition-transform duration-300 group-hover:-rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <svg
+          v-else
+          viewBox="0 0 24 24"
+          class="h-5 w-5 transition-transform duration-300 group-hover:-rotate-12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
           <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
         </svg>
       </button>
@@ -352,14 +450,18 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
         aria-label="Buka profil admin"
       >
         <div class="hidden text-right sm:block">
-          <p class="max-w-36 truncate text-[13px] font-bold leading-4 text-gray-900 transition-colors group-hover:text-emerald-800 dark:text-[#EAF5ED] dark:group-hover:text-[#8CE6AF]">
+          <p
+            class="max-w-36 truncate text-[13px] font-bold leading-4 text-gray-900 transition-colors group-hover:text-emerald-800 dark:text-[#EAF5ED] dark:group-hover:text-[#8CE6AF]"
+          >
             {{ auth.user?.name || "Administrator" }}
           </p>
           <span
             class="mt-1 inline-block rounded-md px-2 py-0.5 text-[10px] font-bold capitalize ring-1 ring-inset"
-            :class="auth.user?.role === 'owner'
-              ? 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-700/50'
-              : 'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-400/10 dark:text-[#8CE6AF] dark:ring-emerald-700/50'"
+            :class="
+              auth.user?.role === 'owner'
+                ? 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-700/50'
+                : 'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-400/10 dark:text-[#8CE6AF] dark:ring-emerald-700/50'
+            "
           >
             {{ auth.user?.role || "Admin" }}
           </span>
@@ -379,7 +481,10 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
             {{ auth.user?.name?.charAt(0)?.toUpperCase() || "A" }}
           </div>
 
-          <span class="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-[#10251A]" title="Online"></span>
+          <span
+            class="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-[#10251A]"
+            title="Online"
+          ></span>
         </div>
       </RouterLink>
     </div>
@@ -387,69 +492,223 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
 </template>
 
 <style scoped>
+/* ===== Navbar ===== */
 .admin-navbar {
-  animation: navbar-enter 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  box-shadow: 0 8px 24px -18px rgb(6 78 59 / 35%);
+  animation: nav-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* Garis cahaya zamrud-emas yang mengalir */
+.admin-navbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #10b981,
+    #d9b45b,
+    #10b981,
+    transparent
+  );
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: line-flow 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* ===== Masuk berurutan ===== */
 .admin-navbar > div:first-child {
-  animation: navbar-content-enter 0.5s 0.08s both;
+  animation: rise-in 0.7s 0.1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.admin-navbar > div:last-child > * {
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.admin-navbar > div:last-child > :nth-child(1) {
+  animation-delay: 0.12s;
+}
+.admin-navbar > div:last-child > :nth-child(2) {
+  animation-delay: 0.18s;
+}
+.admin-navbar > div:last-child > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.admin-navbar > div:last-child > :nth-child(5) {
+  animation-delay: 0.3s;
+}
+.admin-navbar > div:last-child > :nth-child(6) {
+  animation-delay: 0.36s;
 }
 
-.admin-navbar > div:last-child {
-  animation: navbar-content-enter 0.5s 0.16s both;
+/* Aksen di bawah judul */
+.admin-navbar h1::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #d9b45b);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.admin-navbar > div:first-child:hover h1::after {
+  width: 72px;
 }
 
+/* ===== Jam ===== */
+[role="timer"] svg path {
+  transform-origin: 12px 12px;
+  animation: spin 12s linear infinite;
+}
+
+/* ===== Tombol ===== */
 .admin-navbar button {
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    background-color 0.25s ease,
-    border-color 0.25s ease;
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s,
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
 }
-
-.admin-navbar button:hover {
-  box-shadow: 0 5px 15px rgb(16 185 129 / 10%);
+.admin-navbar button[aria-label]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgb(16 185 129 / 20%);
 }
-
 .admin-navbar button:active {
-  transform: scale(0.94);
+  transform: scale(0.95);
 }
 
-.admin-navbar > div:last-child > div.relative > div.absolute {
-  animation: notification-enter 0.22s ease both;
+/* Lonceng berayun jika ada notifikasi */
+button[aria-label="Buka notifikasi"]:has(span) svg {
+  transform-origin: 50% 10%;
+  animation: ring 4s ease-in-out infinite;
+}
+button[aria-label="Buka notifikasi"] > span {
+  animation: pulse-red 2s ease-out infinite;
+}
+
+/* ===== Panel notifikasi ===== */
+.admin-navbar div.relative > div.absolute {
   transform-origin: top right;
+  animation: panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.admin-navbar .overflow-y-auto > * {
+  animation: item-in 0.4s 0.06s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.admin-navbar .overflow-y-auto > :nth-child(2) {
+  animation-delay: 0.11s;
+}
+.admin-navbar .overflow-y-auto > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.admin-navbar .overflow-y-auto > :nth-child(4) {
+  animation-delay: 0.21s;
+}
+.admin-navbar .overflow-y-auto > :nth-child(n + 5) {
+  animation-delay: 0.26s;
 }
 
-@keyframes navbar-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ===== Profil ===== */
+.admin-navbar a[aria-label="Buka profil admin"] {
+  position: relative;
+  overflow: hidden;
+}
+.admin-navbar a[aria-label="Buka profil admin"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgb(217 180 91 / 22%) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.8s ease;
+  pointer-events: none;
+}
+.admin-navbar a[aria-label="Buka profil admin"]:hover::after {
+  transform: translateX(100%);
+}
+span[title="Online"] {
+  animation: pulse-green 2.4s ease-out infinite;
 }
 
-@keyframes navbar-content-enter {
+/* ===== Keyframes ===== */
+@keyframes nav-in {
   from {
     opacity: 0;
-    transform: translateY(-7px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(-100%);
   }
 }
-
-@keyframes notification-enter {
+@keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(-7px) scale(0.97);
+    transform: translateY(-9px);
+  }
+}
+@keyframes line-flow {
+  from {
+    background-position: 0 0;
   }
   to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    background-position: 100% 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ring {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+  80% {
+    transform: rotate(-12deg);
+  }
+  85% {
+    transform: rotate(8deg);
+  }
+  90% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes pulse-red {
+  0% {
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 55%);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px rgb(220 38 38 / 0%);
+  }
+}
+@keyframes pulse-green {
+  0% {
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 60%);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgb(16 185 129 / 0%);
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+  }
+}
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
   }
 }
 
@@ -457,8 +716,8 @@ const firstName = computed(() => auth.user?.name?.split(" ")[0] || "");
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
 </style>

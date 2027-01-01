@@ -10,6 +10,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentSettingController;
+use App\Http\Controllers\WebsiteSettingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\WishlistController;
@@ -55,6 +56,7 @@ Route::middleware(['auth:sanctum', 'customer'])->group(function () {
 });
 
 Route::get('/payment-settings', [PaymentSettingController::class, 'show']);
+Route::get('/website-settings', [WebsiteSettingController::class, 'show']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category}', [CategoryController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
@@ -102,6 +104,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/admin/reports/sales', [OrderController::class, 'salesReport']);
 
         Route::put('/admin/payment-settings', [PaymentSettingController::class, 'update']);
+        Route::put('/admin/website-settings', [WebsiteSettingController::class, 'update']);
 
         Route::get('/admin/customers', [CustomerController::class, 'index']);
         Route::get('/admin/employees', [EmployeeController::class, 'index']);

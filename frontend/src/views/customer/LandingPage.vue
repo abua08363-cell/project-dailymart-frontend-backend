@@ -77,6 +77,24 @@ const addressesLoading = ref(false);
 const paymentSettings = ref(null);
 const paymentSettingsError = ref("");
 
+const websiteSettings = ref(null);
+
+const storeIsOpen = computed(() => {
+  const status = websiteSettings.value?.is_open;
+  return ![false, 0, "0", "false"].includes(status);
+});
+
+async function loadWebsiteSettings() {
+  try {
+    const response = await client.get("/website-settings");
+    websiteSettings.value = response.data?.data ?? response.data;
+    return true;
+  } catch (error) {
+    console.error("Gagal memuat status toko:", error);
+    return false;
+  }
+}
+
 const availablePaymentMethods = computed(() => {
   const settings = paymentSettings.value;
   if (!settings) return [];
@@ -551,6 +569,18 @@ function applyCustomerAddress(item) {
 async function openCheckout() {
   if (!cart.value.length) return;
 
+  const settingsLoaded = await loadWebsiteSettings();
+
+  if (!settingsLoaded) {
+    notify("Status toko gagal diperiksa. Silakan coba beberapa saat lagi.");
+    return;
+  }
+
+  if (!storeIsOpen.value) {
+    notify("Toko sedang tutup. Pesanan baru belum dapat dibuat.");
+    return;
+  }
+
   if (!customerAuth.isLoggedIn) {
     cartOpen.value = false;
     router.push({
@@ -603,6 +633,20 @@ async function openCheckout() {
 /* CHECKOUT */
 async function submitCheckout() {
   checkoutError.value = "";
+
+  const settingsLoaded = await loadWebsiteSettings();
+
+  if (!settingsLoaded) {
+    checkoutError.value =
+      "Status toko gagal diperiksa. Silakan coba beberapa saat lagi.";
+    return;
+  }
+
+  if (!storeIsOpen.value) {
+    checkoutError.value =
+      "Toko sedang tutup. Pesanan baru belum dapat dibuat.";
+    return;
+  }
 
   if (cart.value.length === 0) {
     checkoutError.value = "Keranjang masih kosong.";
@@ -684,7 +728,15 @@ async function submitCheckout() {
       payment_bank: "",
     };
   } catch (error) {
-    if (error.response?.status === 422) {
+    if (error.response?.status === 403 && error.response.data?.store_closed) {
+      websiteSettings.value = {
+        ...(websiteSettings.value || {}),
+        is_open: false,
+      };
+      checkoutError.value =
+        error.response.data?.message ||
+        "Toko sedang tutup. Pesanan baru belum dapat dibuat.";
+    } else if (error.response?.status === 422) {
       const errors = error.response.data?.errors || {};
 
       checkoutError.value =
@@ -854,6 +906,8 @@ watch([cartOpen, checkoutOpen, transactionDetails, trackingOrder], () => {
 });
 
 onMounted(async () => {
+  await loadWebsiteSettings();
+
   // Pulihkan data akun customer dari token yang tersimpan.
   if (customerAuth.isLoggedIn && !customerAuth.user) {
     try {
@@ -882,7 +936,7 @@ onBeforeUnmount(() => {
   <div
     id="top"
     :class="[
-      'min-h-screen overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom))] font-sans antialiased md:pb-0',
+      'min-h-screen overflow-x-clip pb-[calc(5.75rem+env(safe-area-inset-bottom))] font-sans antialiased md:pb-0',
       customerDark
         ? 'dark bg-[#06130D] text-gray-100'
         : 'bg-[#f7f8f5] text-[#25382d]',
@@ -959,29 +1013,6 @@ onBeforeUnmount(() => {
       @open-transactions="openOrderTracking"
     />
 
-    <nav
-      aria-label="Navigasi bawah"
-      class="fixed inset-x-0 bottom-0 z-50 border-t border-[#e4eadd] bg-white/95 px-2 pt-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(14,48,34,.08)] backdrop-blur-xl dark:border-[#244632] dark:bg-[#0B1B12]/95 md:hidden"
-    >
-      <div class="mx-auto grid max-w-lg grid-cols-4">
-        <button
-          v-for="item in [
-            { label: 'Beranda', id: 'top', icon: '⌂' },
-            { label: 'Kategori', id: 'kategori', icon: '▦' },
-            { label: 'Promo', id: 'promo', icon: '%' },
-            { label: 'Produk', id: 'produk', icon: '🛒' },
-          ]"
-          :key="item.id"
-          type="button"
-          class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold text-[#52634f] transition hover:bg-[#eef4e6] hover:text-[#123d28] dark:text-[#A9C0AE] dark:hover:bg-white/10 dark:hover:text-[#E7C66D]"
-          @click="scrollToId(item.id)"
-        >
-          <span class="text-lg leading-5" aria-hidden="true">{{ item.icon }}</span>
-          {{ item.label }}
-        </button>
-      </div>
-    </nav>
-
     <ToastNotification
       :toast="toast"
       :cart-count="cartCount"
@@ -993,6 +1024,8 @@ onBeforeUnmount(() => {
       :cart="cart"
       :cart-count="cartCount"
       :cart-total="cartTotal"
+      :has-stock-issue="cartStockIssue"
+      :store-open="storeIsOpen"
       :product-emoji="productEmoji"
       :format-price="formatPrice"
       @close="cartOpen = false"

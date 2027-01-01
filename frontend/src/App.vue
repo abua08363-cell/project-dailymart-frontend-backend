@@ -22,6 +22,10 @@ function closeSidebar() {
   sidebarOpen.value = false;
 }
 
+function openSidebar() {
+  sidebarOpen.value = true;
+}
+
 watch(() => route.fullPath, closeSidebar);
 
 async function logout() {
@@ -53,6 +57,7 @@ async function logout() {
       <AdminSidebar
         :open="sidebarOpen"
         :on-close="closeSidebar"
+        :on-open="openSidebar"
         :on-logout="logout"
       />
 
@@ -62,11 +67,10 @@ async function logout() {
       >
         <AdminNavbar
           class="shrink-0"
-          @toggle-menu="sidebarOpen = !sidebarOpen"
         />
 
         <main
-          :class="['min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 sm:p-5 lg:p-6', adminDark ? 'bg-[#06130D]' : 'bg-[#f5f7f6]']"
+          :class="['min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6 lg:p-6', adminDark ? 'bg-[#06130D]' : 'bg-[#f5f7f6]']"
         >
           <RouterView v-slot="{ Component }">
             <Transition name="admin-intro" mode="out-in" appear>
@@ -75,7 +79,7 @@ async function logout() {
           </RouterView>
         </main>
 
-        <AdminFooter class="shrink-0" />
+        <AdminFooter class="hidden shrink-0 md:flex" />
       </div>
     </div>
   </template>

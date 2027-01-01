@@ -30,7 +30,6 @@ function showNotice(message) {
 async function loadFavorites() {
   loading.value = true;
   errorMessage.value = "";
-
   try {
     const response = await customerClient.get("/customer/wishlist");
     products.value = response.data?.data || [];
@@ -46,7 +45,6 @@ async function loadFavorites() {
 async function removeFavorite(product) {
   removingId.value = product.id;
   notice.value = "";
-
   try {
     await customerClient.delete(`/customer/wishlist/${product.id}`);
     products.value = products.value.filter(
@@ -100,15 +98,15 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
       'min-h-screen px-4 py-8 transition-colors duration-300 sm:px-6 lg:px-8',
       customerDark
         ? 'dark bg-[#06130D] text-[#F0F7F1]'
-        : 'bg-[#f3f7f1] text-[#173324]',
+        : 'bg-[#f6f5ec] text-[#173324]',
     ]"
   >
     <div class="mx-auto max-w-7xl">
       <RouterLink
         to="/"
-        class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#2f6b45] hover:underline dark:text-emerald-300"
+        class="back mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#2f6b45] dark:text-emerald-300"
       >
-        ← Kembali ke beranda
+        <span class="arrow">←</span> Kembali ke beranda
       </RouterLink>
 
       <header
@@ -126,9 +124,11 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
           <div class="mb-5 flex justify-end">
             <button
               type="button"
-              :aria-label="customerDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'"
+              :aria-label="
+                customerDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'
+              "
               :title="customerDark ? 'Light Mode' : 'Dark Mode'"
-              class="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur transition hover:scale-110 hover:bg-white/25"
+              class="flex h-10 w-10 items-center justify-center rounded-full border border-[#e3bf63]/50 bg-white/10 text-white backdrop-blur transition hover:rotate-12 hover:scale-110 hover:bg-white/20"
               @click="toggleCustomerTheme"
             >
               <svg
@@ -141,7 +141,9 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
                 stroke-linecap="round"
               >
                 <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                <path
+                  d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+                />
               </svg>
               <svg
                 v-else
@@ -157,16 +159,16 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
             </button>
           </div>
 
-          <h1 class="text-3xl font-black tracking-tight sm:text-5xl">
+          <h1 class="title text-3xl font-black tracking-tight sm:text-5xl">
             Favorit Saya
           </h1>
           <p class="mt-2 text-sm text-emerald-100 sm:text-base">
             Kumpulan produk pilihan yang kamu simpan.
           </p>
           <p
-            class="mt-5 inline-flex rounded-full bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur"
+            class="mt-5 inline-flex rounded-full border border-[#e3bf63]/40 bg-white/10 px-4 py-2 text-sm font-bold backdrop-blur"
           >
-            <span :key="products.length" class="bump mr-1">{{
+            <span :key="products.length" class="bump mr-1 text-[#f3d98e]">{{
               products.length
             }}</span>
             Produk
@@ -189,7 +191,7 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
       <div
         v-else-if="errorMessage"
         role="alert"
-        class="rounded-2xl bg-white px-6 py-12 text-center dark:bg-[#10251A]"
+        class="panel rounded-2xl bg-white px-6 py-12 text-center dark:bg-[#10251A]"
       >
         <p class="font-semibold text-red-600 dark:text-red-300">
           {{ errorMessage }}
@@ -201,7 +203,7 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
 
       <div
         v-else-if="products.length === 0"
-        class="rounded-3xl bg-white px-6 py-16 text-center dark:bg-[#10251A]"
+        class="panel rounded-3xl bg-white px-6 py-16 text-center dark:bg-[#10251A]"
       >
         <div class="beat mb-4 text-7xl text-rose-500" aria-hidden="true">♥</div>
         <h2 class="text-xl font-bold">Belum Ada Produk Favorit</h2>
@@ -229,12 +231,12 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
           :style="{ '--i': Math.min(index, 10) }"
         >
           <article
-            class="tilt relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl bg-white dark:bg-[#10251A]"
+            class="tilt relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e3bf63]/20 bg-white dark:bg-[#10251A]"
             @pointermove="tilt"
             @pointerleave="resetTilt"
           >
             <div
-              class="relative aspect-[4/3] overflow-hidden bg-[#e8f0e4] dark:bg-[#193D2A]"
+              class="frame relative aspect-[4/3] overflow-hidden bg-[#e8f0e4] dark:bg-[#193D2A]"
             >
               <img
                 v-if="product.image_url"
@@ -251,7 +253,7 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
                 🛒
               </div>
               <span
-                class="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#245237] dark:bg-[#06130D]/90 dark:text-emerald-200"
+                class="absolute left-2 top-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#245237] shadow dark:bg-[#06130D]/90 dark:text-emerald-200"
               >
                 {{ product.category?.name || "Produk" }}
               </span>
@@ -299,7 +301,7 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
       <div
         v-if="notice"
         role="status"
-        class="fixed inset-x-4 bottom-5 z-50 mx-auto max-w-md rounded-2xl bg-[#123d28] px-5 py-3.5 text-center text-sm font-semibold text-white shadow-2xl ring-1 ring-white/20"
+        class="toast fixed inset-x-4 bottom-5 z-50 mx-auto max-w-md overflow-hidden rounded-2xl bg-[#123d28] px-5 py-3.5 text-center text-sm font-semibold text-white shadow-2xl ring-1 ring-[#e3bf63]/50"
       >
         {{ notice }}
       </div>
@@ -308,10 +310,56 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
 </template>
 
 <style scoped>
+.back {
+  animation: fade-up 0.6s backwards;
+}
+.arrow {
+  transition: transform 0.3s;
+}
+.back:hover .arrow {
+  transform: translateX(-5px);
+}
+
 .hero {
-  background: linear-gradient(120deg, #0f3d27, #1f7a48, #14563a, #0f3d27);
+  background: linear-gradient(120deg, #082a1b, #1f7a48, #0f4a31, #082a1b);
   background-size: 300% 300%;
-  animation: flow 12s ease infinite;
+  box-shadow:
+    0 24px 48px -24px rgb(8 60 38 / 0.7),
+    inset 0 0 0 1px rgb(227 191 99 / 0.35);
+  animation:
+    flow 14s ease infinite,
+    fade-up 0.8s backwards;
+}
+.hero::after,
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 40%,
+    rgb(255 230 160 / 0.22) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+}
+.hero::after {
+  animation: sweep-slow 8s ease-in-out infinite;
+}
+.title {
+  animation: fade-up 0.8s 0.15s backwards;
+}
+.title::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f3d98e, transparent);
+  animation: grow 1s 0.5s backwards;
+  transform-origin: left;
 }
 .float-heart {
   position: absolute;
@@ -320,7 +368,7 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
   font-size: calc(0.8rem + var(--n) * 0.2rem);
   color: #ff8fa3;
   opacity: 0;
-  animation: rise 6s calc(var(--n) * -1.3s) linear infinite;
+  animation: rise 7s calc(var(--n) * -1.3s) linear infinite;
 }
 .bump {
   display: inline-block;
@@ -329,18 +377,24 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
 .beat {
   animation: beat 1.4s ease-in-out infinite;
 }
+.panel {
+  animation: fade-up 0.6s backwards;
+}
 .cta {
   display: inline-flex;
   border-radius: 999px;
-  background: #1d7043;
+  background: linear-gradient(110deg, #1d7043, #0f4a31);
   color: white;
   padding: 0.75rem 1.5rem;
   font-size: 0.875rem;
   font-weight: 700;
-  transition: transform 0.2s;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
 }
 .cta:hover {
-  transform: scale(1.06);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgb(29 112 67 / 0.35);
 }
 
 .tilt {
@@ -349,12 +403,15 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
   box-shadow: 0 4px 14px rgb(18 61 40 / 0.1);
   transition:
     transform 0.15s ease-out,
-    box-shadow 0.3s;
+    box-shadow 0.4s,
+    border-color 0.4s;
 }
 .tilt:hover {
-  box-shadow: 0 18px 34px rgb(18 61 40 / 0.25);
+  border-color: #e3bf63;
+  box-shadow:
+    0 22px 40px -12px rgb(18 61 40 / 0.35),
+    0 0 0 3px rgb(227 191 99 / 0.18);
 }
-/* Kilau yang mengikuti kursor */
 .tilt::after {
   content: "";
   position: absolute;
@@ -363,7 +420,7 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
   opacity: 0;
   background: radial-gradient(
     circle at var(--mx, 50%) var(--my, 50%),
-    rgb(255 255 255 / 0.28),
+    rgb(255 255 255 / 0.25),
     transparent 55%
   );
   transition: opacity 0.3s;
@@ -372,19 +429,29 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
   opacity: 1;
 }
 .photo {
-  transition: transform 0.5s ease;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tilt:hover .photo {
-  transform: scale(1.1);
+  transform: scale(1.09);
+}
+.frame::after {
+  transition: transform 0.9s ease;
+}
+.tilt:hover .frame::after {
+  transform: translateX(100%);
 }
 
 .remove {
   transition:
-    background 0.2s,
-    transform 0.15s;
+    background 0.25s,
+    color 0.25s,
+    transform 0.15s,
+    box-shadow 0.25s;
 }
-.remove:hover {
-  background: rgb(244 63 94 / 0.1);
+.remove:hover:not(:disabled) {
+  background: #e11d48;
+  color: white;
+  box-shadow: 0 8px 18px rgb(225 29 72 / 0.3);
 }
 .remove:active {
   transform: scale(0.93);
@@ -417,15 +484,28 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
   animation: sweep 1.3s infinite;
 }
 
+/* Garis waktu pada notifikasi */
+.toast::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: #e3bf63;
+  transform-origin: left;
+  animation: drain 3.5s linear forwards;
+}
+
 .card-enter-active {
   transition:
-    opacity 0.5s,
-    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transition-delay: calc(var(--i) * 70ms);
+    opacity 0.6s,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i) * 80ms);
 }
 .card-enter-from {
   opacity: 0;
-  transform: translateY(40px) scale(0.85);
+  transform: translateY(36px) scale(0.94);
 }
 .card-leave-active {
   position: absolute;
@@ -435,12 +515,11 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
 }
 .card-leave-to {
   opacity: 0;
-  transform: scale(0.3) rotate(-12deg);
+  transform: scale(0.4) rotate(-10deg);
 }
 .card-move {
-  transition: transform 0.5s ease;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 .toast-enter-active,
 .toast-leave-active {
   transition:
@@ -456,6 +535,22 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
 @keyframes flow {
   50% {
     background-position: 100% 50%;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
   }
 }
 @keyframes rise {
@@ -497,6 +592,12 @@ onBeforeUnmount(() => clearTimeout(noticeTimer));
     transform: translateX(-100%);
   }
   to {
+    transform: translateX(100%);
+  }
+}
+@keyframes sweep-slow {
+  55%,
+  100% {
     transform: translateX(100%);
   }
 }

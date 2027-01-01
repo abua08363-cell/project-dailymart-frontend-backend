@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from "vue";
+import { onMounted, onBeforeUnmount, ref, reactive, computed } from "vue";
 import client from "../../../api/client";
 
 const loading = ref(true);
@@ -146,27 +146,127 @@ async function saveSettings() {
   }
 }
 
-onMounted(loadSettings);
+const emptyForm = () => ({
+  site_name: "DailyMart",
+  tagline: "",
+  description: "",
+  address: "",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  facebook_url: "",
+  instagram_url: "",
+  x_url: "",
+  pinterest_url: "",
+  opening_days: "Senin - Minggu",
+  opening_time: "08:00",
+  closing_time: "22:00",
+  is_open: true,
+  footer_text: "",
+});
+
+const websiteForm = reactive(emptyForm());
+const websiteLoading = ref(true);
+const websiteSaving = ref(false);
+const websiteError = ref("");
+const websiteMessage = ref("");
+const selectedLogo = ref(null);
+const existingLogo = ref("");
+const objectUrl = ref("");
+
+const logoPreview = computed(() => objectUrl.value || existingLogo.value);
+
+function chooseLogo(event) {
+  const file = event.target.files?.[0] || null;
+  if (objectUrl.value) URL.revokeObjectURL(objectUrl.value);
+  objectUrl.value = file ? URL.createObjectURL(file) : "";
+  selectedLogo.value = file;
+}
+
+async function loadWebsiteSettings() {
+  websiteLoading.value = true;
+  websiteError.value = "";
+  try {
+    const response = await client.get("/website-settings");
+    const data = response.data.data || {};
+    Object.assign(websiteForm, emptyForm(), data);
+
+    websiteForm.opening_time = String(data.opening_time || "08:00").slice(0, 5);
+    websiteForm.closing_time = String(data.closing_time || "22:00").slice(0, 5);
+
+    existingLogo.value = data.logo_url || "";
+  } catch (e) {
+    websiteError.value = e.response?.data?.websiteMessage || "Pengaturan website gagal dimuat.";
+  } finally {
+    websiteLoading.value = false;
+  }
+}
+
+async function saveWebsiteSettings() {
+  websiteSaving.value = true;
+  websiteError.value = "";
+  websiteMessage.value = "";
+  try {
+    const payload = new FormData();
+    Object.entries(websiteForm).forEach(([key, value]) => {
+      if (key === "is_open") {
+        payload.append(key, value ? "1" : "0");
+      } else if (key === "opening_time" || key === "closing_time") {
+        payload.append(key, String(value || "").slice(0, 5));
+      } else {
+        payload.append(key, value === null ? "" : String(value));
+      }
+    });
+    if (selectedLogo.value) payload.append("logo", selectedLogo.value);
+
+    // Laravel membaca multipart melalui POST dengan method spoofing.
+    payload.append("_method", "PUT");
+
+    const response = await client.post("/admin/website-settings", payload, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    const data = response.data.data || {};
+    existingLogo.value = data.logo_url || existingLogo.value;
+    selectedLogo.value = null;
+    if (objectUrl.value) URL.revokeObjectURL(objectUrl.value);
+    objectUrl.value = "";
+    websiteMessage.value = response.data.websiteMessage || "Pengaturan berhasil disimpan.";
+  } catch (e) {
+    websiteError.value = e.response?.data?.websiteMessage
+      || Object.values(e.response?.data?.errors || {}).flat()[0]
+      || "Pengaturan website gagal disimpan.";
+  } finally {
+    websiteSaving.value = false;
+  }
+}
+
+
+
+onMounted(() => {
+  loadSettings();
+  loadWebsiteSettings();
+});
 
 onBeforeUnmount(() => {
   if (qrisPreview.value.startsWith("blob:")) {
     URL.revokeObjectURL(qrisPreview.value);
   }
+  if (objectUrl.value) URL.revokeObjectURL(objectUrl.value);
 });
 </script>
 
 <template>
-  <div class="flex min-h-full w-full min-w-0 max-w-full flex-col">
+  <div class="settings-page flex min-h-full w-full min-w-0 max-w-full flex-col">
     <!-- Header -->
     <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1
           class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-[#F0F7F1]"
         >
-          Pengaturan Pembayaran
+          Pengaturan Web
         </h1>
         <p class="mt-1 text-sm text-slate-500 dark:text-[#91AA98]">
-          Atur metode pembayaran yang tersedia untuk pelanggan DailyMart.
+          Kelola identitas website, informasi toko, dan metode pembayaran DailyMart.
         </p>
       </div>
 
@@ -223,6 +323,260 @@ onBeforeUnmount(() => {
         </div>
 
         <form class="w-full min-w-0 space-y-4" @submit.prevent="saveSettings">
+          <!-- PENGATURAN WEBSITE -->
+          <div class="mb-2">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-[#F0F7F1]">
+              Pengaturan Website
+            </h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-[#91AA98]">
+              Identitas, kontak, media sosial, dan operasional toko.
+            </p>
+          </div>
+
+      <section class="setting-card rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#244632] dark:bg-[#0B1B12]">
+        <h2 class="setting-title">Identitas Website</h2>
+        <div class="grid gap-4">
+          
+<label class="block">
+  <span class="setting-label">Nama toko</span>
+  <input
+    type="text"
+    v-model="websiteForm.site_name"
+    required
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          
+<label class="block">
+  <span class="setting-label">Tagline</span>
+  <input
+    type="text"
+    v-model="websiteForm.tagline"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          
+<label class="block">
+  <span class="setting-label">Deskripsi toko</span>
+  <textarea
+    v-model="websiteForm.description"
+    rows="3"
+    class="setting-input resize-y"
+  ></textarea>
+</label>
+          <div>
+            <label class="setting-label">Logo website</label>
+            <div class="mt-2 flex flex-wrap items-center gap-4">
+              <img
+                v-if="logoPreview"
+                :src="logoPreview"
+                alt="Preview logo website"
+                class="h-20 w-20 rounded-2xl border border-slate-200 object-cover dark:border-[#294333]"
+              />
+              <div v-else class="flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-100 text-xs text-slate-400 dark:bg-[#14291D]">
+                Belum ada logo
+              </div>
+              <input type="file" accept="image/jpeg,image/png,image/webp" @change="chooseLogo" class="min-w-0 text-sm text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-emerald-800 dark:file:bg-[#1c3b29] dark:file:text-emerald-200" />
+            </div>
+            <p class="mt-1 text-xs text-slate-400">JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="setting-card rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#244632] dark:bg-[#0B1B12]">
+        <h2 class="setting-title">Informasi Kontak</h2>
+        <div class="grid gap-4">
+          
+<label class="block">
+  <span class="setting-label">Alamat toko</span>
+  <textarea
+    v-model="websiteForm.address"
+    rows="3"
+    class="setting-input resize-y"
+  ></textarea>
+</label>
+          
+<label class="block">
+  <span class="setting-label">Nomor telepon</span>
+  <input
+    type="text"
+    v-model="websiteForm.phone"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          
+<label class="block">
+  <span class="setting-label">Nomor WhatsApp</span>
+  <input
+    type="text"
+    v-model="websiteForm.whatsapp"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          
+<label class="block">
+  <span class="setting-label">Email</span>
+  <input
+    type="email"
+    v-model="websiteForm.email"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+        </div>
+      </section>
+
+      <section class="setting-card rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#244632] dark:bg-[#0B1B12]">
+        <h2 class="setting-title">Media Sosial</h2>
+        <div class="grid gap-4">
+          
+<label class="block">
+  <span class="setting-label">Facebook URL</span>
+  <input
+    type="url"
+    v-model="websiteForm.facebook_url"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          
+<label class="block">
+  <span class="setting-label">Instagram URL</span>
+  <input
+    type="url"
+    v-model="websiteForm.instagram_url"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          
+<label class="block">
+  <span class="setting-label">X URL</span>
+  <input
+    type="url"
+    v-model="websiteForm.x_url"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          
+<label class="block">
+  <span class="setting-label">Pinterest URL</span>
+  <input
+    type="url"
+    v-model="websiteForm.pinterest_url"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+        </div>
+      </section>
+
+      <section class="setting-card rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#244632] dark:bg-[#0B1B12]">
+        <h2 class="setting-title">Jam Operasional</h2>
+        <div class="grid gap-4">
+          
+<label class="block">
+  <span class="setting-label">Hari operasional</span>
+  <input
+    type="text"
+    v-model="websiteForm.opening_days"
+    
+    placeholder="Senin - Minggu"
+    class="setting-input"
+  />
+</label>
+          <div class="grid grid-cols-2 gap-3">
+            
+<label class="block">
+  <span class="setting-label">Jam buka</span>
+  <input
+    type="time"
+    v-model="websiteForm.opening_time"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+            
+<label class="block">
+  <span class="setting-label">Jam tutup</span>
+  <input
+    type="time"
+    v-model="websiteForm.closing_time"
+    
+    placeholder=""
+    class="setting-input"
+  />
+</label>
+          </div>
+          <label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm font-medium text-slate-700 dark:bg-[#14291D] dark:text-[#D8E8DB]">
+            <input v-model="websiteForm.is_open" type="checkbox" class="h-4 w-4 accent-emerald-700" />
+            Toko sedang beroperasi
+          </label>
+        </div>
+      </section>
+
+      <section class="setting-card rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#244632] dark:bg-[#0B1B12]">
+        <h2 class="setting-title">Informasi Footer</h2>
+        
+<label class="block">
+  <span class="setting-label">Teks tambahan footer</span>
+  <textarea
+    v-model="websiteForm.footer_text"
+    rows="3"
+    class="setting-input resize-y"
+  ></textarea>
+</label>
+      </section>
+
+      
+          <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#244632] dark:bg-[#0B1B12]">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-semibold text-slate-900 dark:text-[#F0F7F1]">Simpan Pengaturan Website</h2>
+                <p class="mt-1 text-xs text-slate-500 dark:text-[#91AA98]">
+                  Simpan identitas, kontak, media sosial, operasional, dan footer toko.
+                </p>
+              </div>
+              <button
+                type="button"
+                :disabled="websiteLoading || websiteSaving"
+                @click="saveWebsiteSettings"
+                class="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+              >
+                {{ websiteSaving ? "Menyimpan..." : "Simpan Pengaturan Website" }}
+              </button>
+            </div>
+            <p v-if="websiteMessage" role="status" class="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+              {{ websiteMessage }}
+            </p>
+            <p v-if="websiteError" role="alert" class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              {{ websiteError }}
+            </p>
+          </section>
+
+          <div class="mb-2 border-t border-slate-200 pt-5 dark:border-[#244632]">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-[#F0F7F1]">
+              Pengaturan Pembayaran
+            </h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-[#91AA98]">
+              Atur QRIS, transfer bank, dan pembayaran di tempat.
+            </p>
+          </div>
+
           <!-- QRIS -->
           <section
             class="overflow-hidden rounded-xl border border-slate-200 dark:border-[#244632] bg-white dark:bg-[#0B1B12] shadow-sm"
@@ -482,3 +836,112 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
+
+
+<style scoped>
+@reference "../../../style.css";
+
+.setting-card {
+  @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#294333] dark:bg-[#0d2118] sm:p-6;
+}
+.setting-title {
+  @apply mb-5 flex items-center gap-3 text-base font-bold text-slate-900 dark:text-[#F0F7F1];
+}
+.setting-title::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  border-radius: 99px;
+  background: linear-gradient(#10b981, #d9b45b);
+  transition: height 0.35s;
+}
+.setting-card:hover .setting-title::before { height: 28px; }
+.setting-label {
+  @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-[#C8D9CC];
+}
+.setting-input {
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 dark:border-[#34513D] dark:bg-[#10251A] dark:text-[#F0F7F1];
+}
+.setting-input:hover { border-color: #6ee7b7; }
+
+/* Judul halaman */
+h1::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #d9b45b);
+  animation: grow 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: left;
+}
+
+/* Kartu masuk berurutan dan terangkat halus */
+form > * {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+form > :nth-child(2) { animation-delay: 0.07s; }
+form > :nth-child(3) { animation-delay: 0.14s; }
+form > :nth-child(4) { animation-delay: 0.21s; }
+form > :nth-child(5) { animation-delay: 0.28s; }
+form > :nth-child(n + 6) { animation-delay: 0.35s; }
+form > section { transition: box-shadow 0.4s, border-color 0.4s; }
+form > section:hover,
+form > section:focus-within {
+  border-color: rgb(16 185 129 / 45%);
+  box-shadow: 0 18px 36px -22px rgb(6 95 70 / 45%);
+}
+
+/* Kartu rekening bank (termasuk mode gelap) */
+form .grid > div.rounded-lg {
+  @apply transition dark:bg-[#10251A];
+}
+form .grid > div.rounded-lg:hover { transform: translateY(-3px); }
+
+/* Sakelar */
+[role="switch"] > span:first-child > span { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+[role="switch"][aria-checked="true"] > span:first-child { box-shadow: 0 0 0 4px rgb(16 185 129 / 18%); }
+[role="switch"]:focus-visible { outline: 2px solid #10b981; outline-offset: 3px; }
+
+/* Gambar QRIS dan logo */
+img { animation: zoom 0.5s backwards; transition: transform 0.4s; }
+img:hover { transform: scale(1.05); }
+
+/* Tombol simpan dengan kilau */
+button.bg-emerald-700 {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(110deg, #047857, #065f46);
+  transition: transform 0.3s, box-shadow 0.3s, opacity 0.3s;
+}
+button.bg-emerald-700::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(241 213 133 / 40%) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.7s;
+}
+button.bg-emerald-700:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(4 120 87 / 35%);
+}
+button.bg-emerald-700:not(:disabled):hover::after { transform: translateX(100%); }
+
+[role="status"],
+[role="alert"] { animation: rise 0.4s backwards; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes zoom { from { opacity: 0; transform: scale(0.85); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>

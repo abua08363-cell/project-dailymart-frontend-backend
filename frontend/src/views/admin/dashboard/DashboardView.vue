@@ -1024,3 +1024,110 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
     </section>
   </div>
 </template>
+
+<style scoped>
+
+/* ===== Masuk berurutan ===== */
+.space-y-6 > * { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.space-y-6 > :nth-child(2) { animation-delay: 0.08s; }
+.space-y-6 > :nth-child(3) { animation-delay: 0.16s; }
+.space-y-6 > :nth-child(4) { animation-delay: 0.24s; }
+
+/* ===== Kartu penjualan: aurora, cincin emas, kilau ===== */
+.isolate {
+  background-size: 220% 220%;
+  animation: aurora 12s ease-in-out infinite alternate;
+  box-shadow: 0 24px 48px -24px rgb(6 78 59 / 70%), inset 0 0 0 1px rgb(217 180 91 / 28%);
+}
+.isolate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 40%, rgb(241 213 133 / 16%) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: sweep 8s ease-in-out infinite;
+  pointer-events: none;
+}
+.isolate > div:first-child { border-top-color: rgb(217 180 91 / 35%); animation: spin 24s linear infinite; }
+.isolate > div:nth-child(2) { animation: float 7s ease-in-out infinite alternate; }
+.isolate p.tabular-nums { animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.isolate a[href="/admin/reports/sales"] { background: #fff; }
+
+.isolate .grid > a {
+  animation: rise 0.6s 0.2s backwards;
+  transition: transform 0.35s, background-color 0.35s, border-color 0.35s;
+}
+.isolate .grid > a:nth-child(2) { animation-delay: 0.28s; }
+.isolate .grid > a:nth-child(3) { animation-delay: 0.36s; }
+.isolate .grid > a:nth-child(4) { animation-delay: 0.44s; }
+.isolate .grid > a:hover { transform: translateY(-5px); border-color: rgb(241 213 133 / 60%); }
+
+/* ===== Donat ===== */
+svg[viewBox="0 0 36 36"] { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+svg[viewBox="0 0 36 36"]:hover { transform: scale(1.07) rotate(4deg); }
+ul > li { animation: slide 0.5s 0.15s backwards; transition: transform 0.3s; }
+ul > li:nth-child(2) { animation-delay: 0.22s; }
+ul > li:nth-child(3) { animation-delay: 0.29s; }
+ul > li:nth-child(4) { animation-delay: 0.36s; }
+ul > li:nth-child(5) { animation-delay: 0.43s; }
+ul > li:hover { transform: translateX(4px); }
+
+/* ===== Grafik: garis tergambar dari kiri ===== */
+svg[role="img"] > path { animation: reveal 1.6s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+svg[role="img"] > path[stroke-width="2.5"] { filter: drop-shadow(0 5px 6px rgb(4 120 87 / 35%)); }
+svg[role="img"] > circle { animation: fade 0.4s 1.2s backwards; transition: r 0.2s; }
+.pointer-events-none.z-10 { animation: fade 0.2s; transition: left 0.2s ease, top 0.2s ease; }
+
+/* ===== Kartu dan akses cepat ===== */
+section.rounded-2xl,
+section > div.rounded-2xl:not(.isolate) { transition: box-shadow 0.4s; }
+section.rounded-2xl:hover,
+section > div.rounded-2xl:not(.isolate):hover { box-shadow: 0 18px 36px -22px rgb(6 95 70 / 45%); }
+
+section:last-child .grid > a {
+  position: relative;
+  overflow: hidden;
+  animation: rise 0.6s 0.3s backwards;
+  transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+}
+section:last-child .grid > a:nth-child(2) { animation-delay: 0.37s; }
+section:last-child .grid > a:nth-child(3) { animation-delay: 0.44s; }
+section:last-child .grid > a:nth-child(4) { animation-delay: 0.51s; }
+section:last-child .grid > a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #10b981, #d9b45b);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s;
+}
+section:last-child .grid > a:hover { transform: translateY(-5px); }
+section:last-child .grid > a:hover::before { transform: scaleX(1); }
+section:last-child .grid > a > div:first-child { transition: transform 0.4s, background-color 0.3s, color 0.3s; }
+section:last-child .grid > a:hover > div:first-child { transform: rotate(-8deg) scale(1.1); }
+
+/* ===== Keyframes ===== */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes slide { from { opacity: 0; transform: translateX(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes aurora { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes sweep { 55%, 100% { transform: translateX(100%); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes float { to { transform: translate(-60px, -30px) scale(1.25); } }
+@keyframes reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+</style>

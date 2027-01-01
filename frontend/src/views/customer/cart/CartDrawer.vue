@@ -7,6 +7,7 @@ const props = defineProps({
   cartCount: { type: Number, required: true },
   cartTotal: { type: Number, required: true },
   hasStockIssue: { type: Boolean, default: false },
+  storeOpen: { type: Boolean, default: true },
   productEmoji: { type: Function, required: true },
   formatPrice: { type: Function, required: true },
 });
@@ -361,13 +362,20 @@ const stepBtnClass =
             Maaf, stok produk tidak tersedia atau jumlahnya melebihi stok.
           </p>
 
+          <p
+            v-if="!storeOpen"
+            class="mt-3 text-center text-xs font-semibold text-amber-700 dark:text-amber-300"
+          >
+            Toko sedang tutup. Pesanan baru belum dapat dibuat.
+          </p>
+
           <button
             type="button"
-            :disabled="hasStockIssue"
+            :disabled="hasStockIssue || !storeOpen"
             class="shine-btn group mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#124a22] to-[#25803a] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1d5a2a]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0 dark:from-emerald-700 dark:to-emerald-600"
             @click="$emit('checkout')"
           >
-            Checkout
+            {{ storeOpen ? "Checkout" : "Toko Tutup" }}
             <svg
               class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
               viewBox="0 0 24 24"

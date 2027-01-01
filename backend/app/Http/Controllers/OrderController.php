@@ -506,6 +506,15 @@ class OrderController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        $websiteSettings = \App\Models\WebsiteSetting::query()->first();
+
+        if ($websiteSettings && ! $websiteSettings->is_open) {
+            return response()->json([
+                'message' => 'Maaf, toko sedang tutup. Silakan kembali saat toko sudah buka.',
+                'store_closed' => true,
+            ], 403);
+        }
+
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:100'],
             'customer_phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{8,20}$/'],

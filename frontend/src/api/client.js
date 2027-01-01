@@ -23,7 +23,10 @@ client.interceptors.response.use(
     if (error.response?.status === 401) {
       useAuth().clearSession();
 
-      if (router.currentRoute.value.path !== "/admin/login") {
+      if (
+        router.currentRoute.value.path.startsWith("/admin") &&
+        router.currentRoute.value.path !== "/admin/login"
+      ) {
         router.push("/admin/login");
       }
     }
